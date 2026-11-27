@@ -65,12 +65,11 @@ export default function StartPage() {
           <p className={styles.eyebrow}>Websites, software and practical automation</p>
           <h1 id="start-title">Start with a clear plan for your website, portal or software.</h1>
           <p className={styles.heroLead}>
-            Describe the job that needs to become easier. Noel will review it, clarify
-            the scope and send a fixed-price quote if it is a fit.
+            Tell me what you want customers or your team to do, and where they get stuck today.
           </p>
           <p className={styles.nextSteps}>
-            I’ll read it, ask about anything material that is missing and, if it is a fit,
-            send you a scoped first milestone and fixed quote before any work starts.
+            I’ll review your brief, come back with any questions and, if I can help,
+            send you a fixed quote for the first milestone.
           </p>
         </div>
 
