@@ -2,61 +2,60 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 
-const figtree = localFont({
-  src: "./fonts/figtree-latin-wght-normal.woff2",
-  variable: "--font-figtree",
-  weight: "300 700",
-  style: "normal",
+const instrumentSans = localFont({
+  src: "./fonts/InstrumentSans-variable.ttf",
+  variable: "--font-instrument",
+  weight: "400 700",
   display: "swap",
 });
 
-// Archivo kept only for the hero name — one decorative moment
-const archivo = localFont({
-  src: [
-    {
-      path: "./fonts/archivo-latin-wght-normal.woff2",
-      weight: "700 900",
-      style: "normal",
-    },
-    {
-      path: "./fonts/archivo-latin-wght-italic.woff2",
-      weight: "700 900",
-      style: "italic",
-    },
-  ],
-  variable: "--font-archivo",
+const plexMono = localFont({
+  src: "./fonts/IBMPlexMono-Medium.ttf",
+  variable: "--font-plex-mono",
+  weight: "500",
   display: "swap",
+});
+
+const allura = localFont({
+  src: "./fonts/Allura-wordmark-latin.woff2",
+  variable: "--font-allura",
+  weight: "400",
+  display: "swap",
+  fallback: ["cursive"],
 });
 
 const siteUrl = "https://noelyaxley.com";
 
+const title = "Business websites, client portals & software in Sydney | Noel Yaxley";
+const description =
+  "Work directly with Noel Yaxley on a business website, client portal, Shopify store or custom software. Start with a clear, fixed-price milestone.";
+
 export const metadata: Metadata = {
-  title: "Noel Yaxley — Builder, Founder, Architect",
-  description:
-    "Serial entrepreneur building across construction, property, technology, and health.",
+  title,
+  description,
   metadataBase: new URL(siteUrl),
+  alternates: { canonical: siteUrl },
   openGraph: {
-    title: "Noel Yaxley — Builder, Founder, Architect",
-    description:
-      "Serial entrepreneur building across construction, property, technology, and health.",
+    title,
+    description,
     url: siteUrl,
     siteName: "Noel Yaxley",
+    locale: "en_AU",
     images: [
       {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "Noel Yaxley — 8 ventures, one builder",
+        url: "/proof/upscale-web.png",
+        width: 1600,
+        height: 900,
+        alt: "UpScale.Build project workspace using fictional demonstration data",
       },
     ],
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Noel Yaxley — Builder, Founder, Architect",
-    description:
-      "Serial entrepreneur building across construction, property, technology, and health.",
-    images: ["/og-image.png"],
+    title,
+    description,
+    images: ["/proof/upscale-web.png"],
   },
 };
 
@@ -66,10 +65,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body
-        className={`${figtree.variable} ${archivo.variable} antialiased`}
-      >
+    <html lang="en-AU">
+      <body className={`${instrumentSans.variable} ${plexMono.variable} ${allura.variable}`}>
         {children}
       </body>
     </html>

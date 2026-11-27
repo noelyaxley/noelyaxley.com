@@ -3,17 +3,29 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --hostname 127.0.0.1 --port 4183",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "billing:migrate": "tsx scripts/billing/migrate.ts",
+    "billing:issue": "tsx scripts/billing/issue.ts",
+    "billing:mark-ready": "tsx scripts/billing/mark-ready.ts",
+    "billing:attach-invoice": "tsx scripts/billing/attach-invoice.ts",
+    "billing:process-events": "tsx scripts/billing/process-events.ts"
   },
   "dependencies": {
+    "@stripe/react-stripe-js": "^7.1.0",
+    "@stripe/stripe-js": "^10.4.0",
     "framer-motion": "^12.34.3",
     "lucide-react": "^0.575.0",
-    "next": "16.4.2",
+    "next": "16.4.5",
+    "postgres": "^3.4.7",
     "react": "19.2.3",
-    "react-dom": "19.2.3"
+    "react-dom": "19.2.3",
+    "stripe": "^23.2.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -21,8 +33,10 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.4.2",
+    "eslint-config-next": "16.4.5",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "tsx": "^4.20.6",
+    "typescript": "^5",
+    "vitest": "^4.0.15"
   }
 }

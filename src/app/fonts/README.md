@@ -18,3 +18,9 @@ Source packages (retrieved from the npm registry on 18 October 2026):
 Both fonts are distributed under the SIL Open Font License 1.1. The license
 texts are stored alongside the font files as `OFL-Figtree.txt` and
 `OFL-Archivo.txt`.
+
+`Allura-wordmark-latin.woff2` is the Google Fonts Allura regular face subset
+for the characters in `by Noel Yaxley`, used only for the signature-style line
+in the site wordmark. It is self-hosted with SHA-256
+`43e98ab6b15128640d178bd36f985aa0f91e9a904db395351e17aa782f5158c4`.
+Its SIL Open Font License 1.1 text is stored as `OFL-Allura.txt`.
