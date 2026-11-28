@@ -301,20 +301,3 @@
     transition: none;
   }
 }
-
-@supports (field-sizing: content) {
-  .answerInput:not(.dateInput), .answerSelect, .outcomeInput {
-    field-sizing: content;
-    inline-size: auto;
-    max-inline-size: calc(100% - .4em);
-    min-inline-size: 1.5ch;
-  }
-
-  .answerInput:focus:not(.dateInput) {
-    min-inline-size: min(13ch, calc(100% - .4em));
-  }
-
-  .outcomeInput {
-    max-inline-size: 100%;
-  }
-}
