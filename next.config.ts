@@ -1,6 +1,19 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  redirects: async () => [
+    {
+      source: "/studio",
+      destination: "/",
+      permanent: true,
+    },
+    ...["/", "/start", "/work/:path*"].map((source) => ({
+      source,
+      has: [{ type: "host" as const, value: "www\\.noelyaxley\\.com" }],
+      destination: `https://noelyaxley.com${source}`,
+      permanent: true,
+    })),
+  ],
   headers: async () => [
     {
       source: "/(.*)",
