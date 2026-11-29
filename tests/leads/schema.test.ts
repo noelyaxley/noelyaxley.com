@@ -69,6 +69,10 @@ describe("leadSubmissionSchema", () => {
   });
 
   it("requires all callback details together and only from the homepage", () => {
+    expect(leadSubmissionSchema.safeParse({
+      ...valid, origin: "homepage", callbackDate: "2099-05-01",
+      callbackTime: "09:30", callbackPhone: "no phone",
+    }).success).toBe(false);
     expect(
       leadSubmissionSchema.safeParse({
         ...valid,

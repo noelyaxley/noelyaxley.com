@@ -106,7 +106,11 @@ export const leadSubmissionSchema = z
     company: z.string().max(200).optional().default(""),
     callbackDate: optionalCallbackValue.pipe(callbackDate.optional()),
     callbackTime: optionalCallbackValue.pipe(callbackTime.optional()),
-    callbackPhone: optionalCallbackValue,
+    callbackPhone: optionalCallbackValue.pipe(
+      z.string().max(40).refine((phone) => phone.replace(/\D/g, "").length >= 7, {
+        message: "Enter a callback number with at least seven digits.",
+      }).optional(),
+    ),
     utmSource: optionalAttribution,
     utmMedium: optionalAttribution,
     utmCampaign: optionalAttribution,
