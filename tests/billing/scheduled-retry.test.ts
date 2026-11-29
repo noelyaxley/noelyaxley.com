@@ -141,6 +141,10 @@ describe("scheduled billing route", () => {
         path: "/api/internal/leads/process-deliveries",
         schedule: "*/10 * * * *",
       },
+      {
+        path: "/api/internal/leads/process-receipts",
+        schedule: "*/10 * * * *",
+      },
     ]);
   });
 });
