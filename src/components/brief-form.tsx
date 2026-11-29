@@ -2,17 +2,9 @@
 
 import { FormEvent, useRef, useState } from "react";
 import styles from "./brief-form.module.css";
-import { CONTACT_EMAIL } from "@/lib/site";
 import { useHydrated } from "@/lib/use-hydrated";
 
-type Status =
-  | "idle"
-  | "sending"
-  | "success"
-  | "send-error"
-  | "draft"
-  | "copied"
-  | "copy-error";
+type Status = "idle" | "sending" | "success" | "send-error";
 
 type Attribution = {
   utmSource?: string;
@@ -49,9 +41,7 @@ function buildBrief(data: FormData) {
     line("Reply email", data.get("email")),
     line("Website", data.get("website")),
     line("Current system or URL", data.get("currentSystem")),
-    line("Desired decision date", data.get("decisionDate")),
     "",
-    "Sensitive information confirmation: I have not included passwords, live customer records or other sensitive material.",
   ].join("\n");
 }
 
@@ -77,24 +67,51 @@ export function BriefForm() {
   const submissionIdsRef = useRef(new Map<string, string>());
   const hydrated = useHydrated();
   const [status, setStatus] = useState<Status>("idle");
+  const [callbackRequested, setCallbackRequested] = useState(false);
 
-  function currentBrief() {
-    if (!formRef.current || !formRef.current.reportValidity()) return null;
-    return buildBrief(new FormData(formRef.current));
+  function callbackFormData() {
+    if (!formRef.current) return null;
+
+    const formData = new FormData(formRef.current);
+    const callbackDate = String(formData.get("callbackDate") || "").trim();
+    const callbackTime = String(formData.get("callbackTime") || "").trim();
+    const callbackPhone = String(formData.get("callbackPhone") || "").trim();
+    const wantsCallback = Boolean(callbackDate || callbackTime || callbackPhone);
+    const dateInput = formRef.current.elements.namedItem("callbackDate") as HTMLInputElement;
+    const timeInput = formRef.current.elements.namedItem("callbackTime") as HTMLSelectElement;
+    const phoneInput = formRef.current.elements.namedItem("callbackPhone") as HTMLInputElement;
+
+    dateInput.setCustomValidity(wantsCallback && !callbackDate ? "Choose a callback date." : "");
+    timeInput.setCustomValidity(callbackDate && !callbackTime ? "Choose a callback time." : "");
+    phoneInput.setCustomValidity(callbackDate && !callbackPhone ? "Add a phone number for the callback." : "");
+    setCallbackRequested(wantsCallback);
+
+    return formRef.current.reportValidity() ? formData : null;
+  }
+
+  function currentBrief(formData = callbackFormData()) {
+    return formData ? buildBrief(formData) : null;
   }
 
   async function sendBrief(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (status === "sending") return;
-    const brief = currentBrief();
-    if (!brief) return;
+    const formData = callbackFormData();
+    const brief = currentBrief(formData);
+    if (!formData || !brief) return;
 
-    const formData = new FormData(event.currentTarget);
     const normalisedPayload = {
       origin: "homepage" as const,
       name: String(formData.get("name") || "").trim(),
       email: String(formData.get("email") || "").trim().toLowerCase(),
       projectNeed: brief,
+      ...(String(formData.get("callbackDate") || "").trim()
+        ? {
+            callbackDate: String(formData.get("callbackDate")).trim(),
+            callbackTime: String(formData.get("callbackTime")).trim(),
+            callbackPhone: String(formData.get("callbackPhone")).trim(),
+          }
+        : {}),
       ...attributionFromLocation(),
     };
     const payloadKey = JSON.stringify(normalisedPayload);
@@ -131,41 +148,6 @@ export function BriefForm() {
       setStatus("success");
     } catch {
       setStatus("send-error");
-    }
-  }
-
-  function openDraft() {
-    const brief = currentBrief();
-    if (!brief || !formRef.current) return;
-
-    const name = new FormData(formRef.current).get("name");
-    const subject = `Project brief${name ? ` from ${String(name).trim()}` : ""}`;
-    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(brief)}`;
-    setStatus("draft");
-  }
-
-  async function copyBrief() {
-    const brief = currentBrief();
-    if (!brief) return;
-
-    try {
-      await navigator.clipboard.writeText(brief);
-      setStatus("copied");
-    } catch {
-      try {
-        const fallback = document.createElement("textarea");
-        fallback.value = brief;
-        fallback.setAttribute("readonly", "");
-        fallback.style.position = "fixed";
-        fallback.style.opacity = "0";
-        document.body.appendChild(fallback);
-        fallback.select();
-        const copied = document.execCommand("copy");
-        fallback.remove();
-        setStatus(copied ? "copied" : "copy-error");
-      } catch {
-        setStatus("copy-error");
-      }
     }
   }
 
@@ -328,29 +310,72 @@ export function BriefForm() {
             </label>
             .
           </p>
-          <p>
-            I’d like to decide by
-            <label className={styles.inlineField} htmlFor="decisionDate">
-              <span className={styles.srOnly}>Desired decision date, optional</span>
-              <input
-                className={`${styles.answerInput} ${styles.dateInput}`}
-                id="decisionDate"
-                name="decisionDate"
-                type="date"
-              />
-            </label>
-            .
-          </p>
+          <div className={styles.callbackFields}>
+            <p>
+              I’d like a callback on
+              <label className={styles.inlineField} htmlFor="callbackDate">
+                <span className={styles.srOnly}>Callback date, optional</span>
+                <input
+                  className={`${styles.answerInput} ${styles.dateInput}`}
+                  id="callbackDate"
+                  name="callbackDate"
+                  type="date"
+                  onChange={(event) => {
+                    setCallbackRequested(Boolean(event.currentTarget.value));
+                    event.currentTarget.setCustomValidity("");
+                  }}
+                />
+              </label>
+              at
+              <label className={styles.inlineField} htmlFor="callbackTime">
+                <span className={styles.srOnly}>Callback time, Sydney time</span>
+                <select
+                  className={`${styles.answerSelect} ${styles.timeSelect}`}
+                  id="callbackTime"
+                  name="callbackTime"
+                  defaultValue=""
+                  required={callbackRequested}
+                  onChange={(event) => {
+                    setCallbackRequested(Boolean(event.currentTarget.value) || callbackRequested);
+                    event.currentTarget.setCustomValidity("");
+                  }}
+                >
+                  <option value="" disabled>time</option>
+                  {Array.from({ length: 17 }, (_, index) => {
+                    const minutes = 9 * 60 + index * 30;
+                    const value = `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+                    return <option key={value} value={value}>{value}</option>;
+                  })}
+                </select>
+              </label>
+              Sydney.
+            </p>
+            <p>
+              My callback number is
+              <label className={styles.inlineField} htmlFor="callbackPhone">
+                <span className={styles.srOnly}>Callback phone number</span>
+                <input
+                  className={styles.answerInput}
+                  id="callbackPhone"
+                  name="callbackPhone"
+                  type="tel"
+                  autoComplete="tel"
+                  inputMode="tel"
+                  placeholder="your phone number"
+                  maxLength={40}
+                  required={callbackRequested}
+                  onInput={(event) => {
+                    setAnswerWidth(event.currentTarget);
+                    event.currentTarget.setCustomValidity("");
+                  }}
+                  onBlur={(event) => setAnswerWidth(event.currentTarget)}
+                />
+              </label>
+              .
+            </p>
+          </div>
         </div>
       </details>
-
-      <label className={styles.confirmation}>
-        <input type="checkbox" name="safeToEmail" required />
-        <span>
-          I haven’t included passwords, live customer records or other sensitive
-          material.
-        </span>
-      </label>
 
       <div className={styles.honeypot} aria-hidden="true">
         <label htmlFor="brief-company">Company website</label>
@@ -369,36 +394,23 @@ export function BriefForm() {
           type="submit"
           disabled={!hydrated || status === "sending"}
         >
-          {status === "sending" ? "Sending…" : "Send brief"}
-        </button>
-        <button className="button button-secondary" type="button" onClick={openDraft}>
-          Open email draft <span aria-hidden="true">↗</span>
-        </button>
-        <button className="button button-secondary" type="button" onClick={copyBrief}>
-          Copy brief
+          {!hydrated ? "Loading form…" : status === "sending" ? "Sending…" : "Send brief"}
         </button>
       </div>
       <p className={styles.handoffNote}>
-        Send brief saves your details in Noel&apos;s enquiry system and HubSpot CRM so
-        the project can be reviewed and answered. It does not subscribe you to
-        marketing. Email draft and Copy brief only prepare text for you; they do not
-        save or send it automatically.
+        This form does not subscribe you to marketing. Please do not include passwords,
+        live customer records or other sensitive material.
       </p>
       <p
         className={`${styles.status} ${status === "send-error" ? styles.statusError : ""}`}
         aria-live="polite"
         role="status"
       >
-        {status === "sending" && "Saving your brief…"}
-        {status === "success" && "Thanks. Noel will review your brief and reply by email."}
+        {!hydrated && "The form is loading. Please wait before sending."}
+        {hydrated && status === "sending" && "Sending your brief…"}
+        {hydrated && status === "success" && "Thanks. Your brief was sent for Noel to review."}
         {status === "send-error" &&
-          "Your brief could not be saved right now. Please try again, open an email draft or copy it."}
-        {status === "draft" &&
-          "Draft requested. If your email app did not open, use Copy brief."}
-        {status === "copied" &&
-          "Brief copied. Paste it into an email to noel@upscalepm.com.au."}
-        {status === "copy-error" &&
-          "Copy was unavailable in this browser. Select the form text or use Open email draft."}
+          "Your brief could not be sent right now. Please check your connection and try again."}
       </p>
     </form>
   );

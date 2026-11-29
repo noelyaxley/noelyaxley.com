@@ -113,6 +113,18 @@
   padding: 0 0.55em 3px 0;
 }
 
+@media (min-width: 761px) {
+  .answerSelect {
+    /* Keep the native control and its option popup contained on desktop. */
+    --select-width: 19ch;
+    max-inline-size: min(19ch, calc(100% - .4em));
+  }
+
+  .answerSelect option {
+    max-width: 19ch;
+  }
+}
+
 .answerSelect:invalid {
   color: var(--brief-muted);
 }
@@ -191,21 +203,14 @@
   width: 12.5ch;
 }
 
-.confirmation {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  border-block: 1px solid var(--brief-rule);
-  cursor: pointer;
-  margin-top: 34px;
-  padding-block: 22px;
+.callbackFields {
+  display: grid;
+  gap: 14px;
 }
 
-.confirmation input {
-  width: 22px;
-  height: 22px;
-  margin: 2px 0 0;
-  accent-color: var(--brief-accent);
+.timeSelect {
+  --select-width: 6.5ch;
+  min-inline-size: 6.5ch;
 }
 
 .actions {

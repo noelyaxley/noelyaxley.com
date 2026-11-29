@@ -21,6 +21,8 @@ describe("pre-hydration enquiry forms", () => {
   });
 
   it("cannot issue a native GET from the homepage brief", () => {
-    expectSafeColdForm(renderToStaticMarkup(createElement(BriefForm)), "Send brief");
+    const markup = renderToStaticMarkup(createElement(BriefForm));
+    expectSafeColdForm(markup, "Loading form…");
+    expect(markup).toContain("The form is loading. Please wait before sending.");
   });
 });
