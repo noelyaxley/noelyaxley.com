@@ -1,5 +1,5 @@
 import { BoundedRateLimiter, requestFingerprint } from "@/lib/leads/rate-limit";
-import { leadSubmissionSchema } from "@/lib/leads/schema";
+import { appendCallbackPreference, leadSubmissionSchema } from "@/lib/leads/schema";
 import { storeLead } from "@/lib/leads/store";
 
 const MAX_BODY_BYTES = 12_000;
@@ -70,7 +70,16 @@ export function createLeadPostHandler(dependencies: LeadHandlerDependencies) {
       origin: parsed.data.origin,
       name: parsed.data.name,
       email: parsed.data.email,
-      projectNeed: parsed.data.projectNeed,
+      projectNeed: appendCallbackPreference(
+        parsed.data.projectNeed,
+        parsed.data.callbackDate && parsed.data.callbackTime && parsed.data.callbackPhone
+          ? {
+              callbackDate: parsed.data.callbackDate,
+              callbackTime: parsed.data.callbackTime,
+              callbackPhone: parsed.data.callbackPhone,
+            }
+          : undefined,
+      ),
       utmSource: parsed.data.utmSource,
       utmMedium: parsed.data.utmMedium,
       utmCampaign: parsed.data.utmCampaign,

@@ -44,6 +44,30 @@ describe("lead POST handler", () => {
     expect(scheduleDelivery).toHaveBeenCalledOnce();
   });
 
+  it("stores homepage callback details once in the project need", async () => {
+    store.mockResolvedValue("created");
+    const response = await post(
+      request({
+        ...valid,
+        origin: "homepage",
+        projectNeed: "Help customers see their next step without calling us.",
+        callbackDate: "2099-05-01",
+        callbackTime: "17:00",
+        callbackPhone: "0412 345 678",
+      }),
+    );
+    expect(response.status).toBe(200);
+    expect(store).toHaveBeenCalledWith(
+      expect.objectContaining({
+        projectNeed:
+          "Help customers see their next step without calling us.\n\nPreferred callback (Australia/Sydney):\nDate: 2099-05-01\nTime: 17:00\nPhone: 0412 345 678",
+      }),
+    );
+    expect(store.mock.calls[0]?.[0]).not.toHaveProperty("callbackDate");
+    expect(store.mock.calls[0]?.[0]).not.toHaveProperty("callbackTime");
+    expect(store.mock.calls[0]?.[0]).not.toHaveProperty("callbackPhone");
+  });
+
   it("masks a filled honeypot without writing", async () => {
     const response = await post(request({ ...valid, company: "bot.example" }));
     expect(response.status).toBe(200);

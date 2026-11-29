@@ -55,6 +55,17 @@ describe("HubSpot form submission", () => {
     });
   });
 
+  it("includes stored callback details in HubSpot's existing message field", () => {
+    const projectNeed = `${lead.projectNeed}\n\nPreferred callback (Australia/Sydney):\nDate: 2099-05-01\nTime: 09:30\nPhone: 0412 345 678`;
+    const payload = buildHubSpotPayload({ ...lead, projectNeed });
+    expect(payload.fields).toHaveLength(4);
+    expect(payload.fields[3]).toEqual({
+      name: "message",
+      value: expect.stringContaining("Preferred callback (Australia/Sydney):"),
+    });
+    expect(payload.fields[3]?.value).toContain("Phone: 0412 345 678");
+  });
+
   it("posts to the public form endpoint and accepts a successful response", async () => {
     const fetcher = vi.fn().mockResolvedValue(new Response("{}", { status: 200 }));
     await expect(submitHubSpotForm(lead, config, fetcher)).resolves.toEqual({

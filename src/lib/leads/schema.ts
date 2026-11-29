@@ -1,9 +1,83 @@
 import { z } from "zod";
 
+export const MAX_PROJECT_NEED_LENGTH = 2_000;
+
 const optionalAttribution = z.preprocess(
   (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
   z.string().trim().max(100).optional(),
 );
+
+const optionalCallbackValue = z.preprocess(
+  (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+  z.string().trim().min(1).max(50).optional(),
+);
+
+const callbackDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const callbackTime = z.enum([
+  "09:00",
+  "09:30",
+  "10:00",
+  "10:30",
+  "11:00",
+  "11:30",
+  "12:00",
+  "12:30",
+  "13:00",
+  "13:30",
+  "14:00",
+  "14:30",
+  "15:00",
+  "15:30",
+  "16:00",
+  "16:30",
+  "17:00",
+]);
+
+type CallbackPreference = {
+  callbackDate: string;
+  callbackTime: z.infer<typeof callbackTime>;
+  callbackPhone: string;
+};
+
+function sydneyDateToday() {
+  const parts = new Intl.DateTimeFormat("en-AU", {
+    timeZone: "Australia/Sydney",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts();
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((item) => item.type === type)?.value;
+  return `${part("year")}-${part("month")}-${part("day")}`;
+}
+
+function isCalendarDate(value: string) {
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
+}
+
+export function callbackPreferenceSuffix(callback: CallbackPreference) {
+  return [
+    "",
+    "",
+    "Preferred callback (Australia/Sydney):",
+    `Date: ${callback.callbackDate}`,
+    `Time: ${callback.callbackTime}`,
+    `Phone: ${callback.callbackPhone}`,
+  ].join("\n");
+}
+
+export function appendCallbackPreference(
+  projectNeed: string,
+  callback: CallbackPreference | undefined,
+) {
+  return callback ? `${projectNeed}${callbackPreferenceSuffix(callback)}` : projectNeed;
+}
 
 export const leadSubmissionSchema = z
   .object({
@@ -11,11 +85,64 @@ export const leadSubmissionSchema = z
     origin: z.enum(["start", "homepage"]).default("start"),
     name: z.string().trim().min(1).max(80),
     email: z.string().trim().email().max(254).transform((value) => value.toLowerCase()),
-    projectNeed: z.string().trim().min(10).max(2_000),
+    projectNeed: z.string().trim().min(10).max(MAX_PROJECT_NEED_LENGTH),
     company: z.string().max(200).optional().default(""),
+    callbackDate: optionalCallbackValue.pipe(callbackDate.optional()),
+    callbackTime: optionalCallbackValue.pipe(callbackTime.optional()),
+    callbackPhone: optionalCallbackValue,
     utmSource: optionalAttribution,
     utmMedium: optionalAttribution,
     utmCampaign: optionalAttribution,
+  })
+  .superRefine((value, context) => {
+    const callbackValues = [value.callbackDate, value.callbackTime, value.callbackPhone];
+    const callbackCount = callbackValues.filter(Boolean).length;
+    if (callbackCount > 0 && callbackCount < callbackValues.length) {
+      context.addIssue({
+        code: "custom",
+        path: ["callbackDate"],
+        message: "Callback date, time, and phone are required together.",
+      });
+      return;
+    }
+
+    if (callbackCount === 0) return;
+
+    if (value.origin !== "homepage") {
+      context.addIssue({
+        code: "custom",
+        path: ["callbackDate"],
+        message: "Callback requests are available from the homepage only.",
+      });
+      return;
+    }
+
+    if (!value.callbackDate || !value.callbackTime || !value.callbackPhone) return;
+
+    if (!isCalendarDate(value.callbackDate) || value.callbackDate <= sydneyDateToday()) {
+      context.addIssue({
+        code: "custom",
+        path: ["callbackDate"],
+        message: "Callback date must be a future date in Australia/Sydney.",
+      });
+      return;
+    }
+
+    const storedProjectNeed = appendCallbackPreference(value.projectNeed, {
+      callbackDate: value.callbackDate,
+      callbackTime: value.callbackTime,
+      callbackPhone: value.callbackPhone,
+    });
+    if (storedProjectNeed.length > MAX_PROJECT_NEED_LENGTH) {
+      context.addIssue({
+        code: "too_big",
+        maximum: MAX_PROJECT_NEED_LENGTH,
+        inclusive: true,
+        origin: "string",
+        path: ["projectNeed"],
+        message: "Project brief is too long with callback details.",
+      });
+    }
   })
   .strict();
 

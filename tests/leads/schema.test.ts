@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { leadSubmissionSchema } from "@/lib/leads/schema";
+import {
+  appendCallbackPreference,
+  callbackPreferenceSuffix,
+  leadSubmissionSchema,
+  MAX_PROJECT_NEED_LENGTH,
+} from "@/lib/leads/schema";
 
 const valid = {
   submissionId: "49b80bf4-32fd-4a82-8916-cab6ff004f2e",
@@ -42,5 +47,83 @@ describe("leadSubmissionSchema", () => {
     const legacySubmission: Partial<typeof valid> = { ...valid };
     delete legacySubmission.origin;
     expect(leadSubmissionSchema.parse(legacySubmission).origin).toBe("start");
+  });
+
+  it("accepts a complete future homepage callback request", () => {
+    const parsed = leadSubmissionSchema.parse({
+      ...valid,
+      origin: "homepage",
+      callbackDate: "2099-05-01",
+      callbackTime: "09:30",
+      callbackPhone: " 0412 345 678 ",
+    });
+    expect(parsed.callbackPhone).toBe("0412 345 678");
+    expect(callbackPreferenceSuffix({
+      callbackDate: "2099-05-01",
+      callbackTime: "09:30",
+      callbackPhone: "0412 345 678",
+    })).toBe(
+      "\n\nPreferred callback (Australia/Sydney):\nDate: 2099-05-01\nTime: 09:30\nPhone: 0412 345 678",
+    );
+  });
+
+  it("requires all callback details together and only from the homepage", () => {
+    expect(
+      leadSubmissionSchema.safeParse({
+        ...valid,
+        origin: "homepage",
+        callbackDate: "2099-05-01",
+        callbackTime: "09:30",
+      }).success,
+    ).toBe(false);
+    expect(
+      leadSubmissionSchema.safeParse({
+        ...valid,
+        callbackDate: "2099-05-01",
+        callbackTime: "09:30",
+        callbackPhone: "0412 345 678",
+      }).success,
+    ).toBe(false);
+  });
+
+  it("requires a real future date and a half-hour callback slot", () => {
+    for (const callbackDate of ["2026-02-30", "2000-01-01"]) {
+      expect(
+        leadSubmissionSchema.safeParse({
+          ...valid,
+          origin: "homepage",
+          callbackDate,
+          callbackTime: "09:30",
+          callbackPhone: "0412 345 678",
+        }).success,
+      ).toBe(false);
+    }
+    expect(
+      leadSubmissionSchema.safeParse({
+        ...valid,
+        origin: "homepage",
+        callbackDate: "2099-05-01",
+        callbackTime: "09:15",
+        callbackPhone: "0412 345 678",
+      }).success,
+    ).toBe(false);
+  });
+
+  it("reserves database capacity for callback details", () => {
+    const callback = {
+      callbackDate: "2099-05-01",
+      callbackTime: "17:00" as const,
+      callbackPhone: "0412 345 678",
+    };
+    const projectNeed = "x".repeat(MAX_PROJECT_NEED_LENGTH - callbackPreferenceSuffix(callback).length);
+    expect(appendCallbackPreference(projectNeed, callback)).toHaveLength(MAX_PROJECT_NEED_LENGTH);
+    expect(
+      leadSubmissionSchema.safeParse({
+        ...valid,
+        origin: "homepage",
+        projectNeed: `${projectNeed}x`,
+        ...callback,
+      }).success,
+    ).toBe(false);
   });
 });
