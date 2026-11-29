@@ -113,15 +113,16 @@
   padding: 0 0.55em 3px 0;
 }
 
-@media (min-width: 761px) {
-  .answerSelect {
-    /* Keep the native control and its option popup contained on desktop. */
-    --select-width: 19ch;
-    max-inline-size: min(19ch, calc(100% - .4em));
-  }
+.projectTypeSelect {
+  --select-width: 18ch;
+}
 
-  .answerSelect option {
-    max-width: 19ch;
+@media (min-width: 761px) {
+  .projectTypeSelect {
+    /* Native menus inherit this font, so the popup stays compact too. */
+    --select-width: 25ch;
+    font-size: 18px;
+    letter-spacing: -.02em;
   }
 }
 
@@ -209,8 +210,8 @@
 }
 
 .timeSelect {
-  --select-width: 6.5ch;
-  min-inline-size: 6.5ch;
+  --select-width: 11ch;
+  min-inline-size: 11ch;
 }
 
 .actions {

@@ -24,5 +24,7 @@ describe("pre-hydration enquiry forms", () => {
     const markup = renderToStaticMarkup(createElement(BriefForm));
     expectSafeColdForm(markup, "Loading form…");
     expect(markup).toContain("The form is loading. Please wait before sending.");
+    expect(markup).toContain("We’ll email a copy of your brief to the address above.");
+    expect(markup).not.toMatch(/password|sensitive material|live customer records/i);
   });
 });

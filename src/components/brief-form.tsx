@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useRef, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import styles from "./brief-form.module.css";
 import { useHydrated } from "@/lib/use-hydrated";
 
@@ -11,6 +11,46 @@ type Attribution = {
   utmMedium?: string;
   utmCampaign?: string;
 };
+
+const CALLBACK_TIMES = Array.from({ length: 17 }, (_, index) => {
+  const minutes = 9 * 60 + index * 30;
+  const hour = Math.floor(minutes / 60);
+  const minute = minutes % 60;
+  const value = `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+  const period = hour < 12 ? "am" : "pm";
+  const displayHour = hour % 12 || 12;
+  return { value, minutes, label: `${displayHour}:${String(minute).padStart(2, "0")} ${period}` };
+});
+
+type SydneyNow = { date: string; minutes: number };
+
+function nowInSydney(): SydneyNow {
+  const parts = new Intl.DateTimeFormat("en-AU", {
+    timeZone: "Australia/Sydney",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date());
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((item) => item.type === type)?.value || "0";
+
+  return {
+    date: `${part("year")}-${part("month")}-${part("day")}`,
+    minutes: Number(part("hour")) * 60 + Number(part("minute")),
+  };
+}
+
+function nextCalendarDate(date: string) {
+  const next = new Date(`${date}T00:00:00Z`);
+  next.setUTCDate(next.getUTCDate() + 1);
+  return next.toISOString().slice(0, 10);
+}
+
+function isValidPhone(value: string) {
+  return value.replace(/\D/g, "").length >= 7;
+}
 
 function attributionFromLocation(): Attribution {
   const params = new URLSearchParams(window.location.search);
@@ -35,7 +75,7 @@ function buildBrief(data: FormData) {
       String(data.get("business") || "").trim()
         ? ` from ${String(data.get("business")).trim()}`
         : ""
-    }. I’d like to explore ${String(data.get("projectType") || "").trim() || "a project"}:`,
+    }. I’m interested in ${String(data.get("projectType") || "").trim() || "a project"}:`,
     String(data.get("outcome") || "").trim(),
     "",
     line("Reply email", data.get("email")),
@@ -67,7 +107,30 @@ export function BriefForm() {
   const submissionIdsRef = useRef(new Map<string, string>());
   const hydrated = useHydrated();
   const [status, setStatus] = useState<Status>("idle");
-  const [callbackRequested, setCallbackRequested] = useState(false);
+  const [callbackDate, setCallbackDate] = useState("");
+  const [callbackTime, setCallbackTime] = useState("");
+  const [callbackPhone, setCallbackPhone] = useState("");
+  const [sydneyNow, setSydneyNow] = useState<SydneyNow | null>(null);
+  const callbackRequested = Boolean(callbackDate || callbackTime || callbackPhone);
+  const callbackTimes =
+    callbackDate && sydneyNow?.date === callbackDate
+      ? CALLBACK_TIMES.filter((time) => time.minutes > sydneyNow.minutes)
+      : CALLBACK_TIMES;
+  const visibleCallbackTime = callbackTimes.some((time) => time.value === callbackTime)
+    ? callbackTime
+    : "";
+  const callbackDateMin = sydneyNow
+    ? sydneyNow.minutes >= 17 * 60
+      ? nextCalendarDate(sydneyNow.date)
+      : sydneyNow.date
+    : undefined;
+
+  useEffect(() => {
+    const updateNow = () => setSydneyNow(nowInSydney());
+    updateNow();
+    const intervalId = window.setInterval(updateNow, 60_000);
+    return () => window.clearInterval(intervalId);
+  }, []);
 
   function callbackFormData() {
     if (!formRef.current) return null;
@@ -76,16 +139,20 @@ export function BriefForm() {
     const callbackDate = String(formData.get("callbackDate") || "").trim();
     const callbackTime = String(formData.get("callbackTime") || "").trim();
     const callbackPhone = String(formData.get("callbackPhone") || "").trim();
-    const wantsCallback = Boolean(callbackDate || callbackTime || callbackPhone);
+    const wantsCallback = Boolean(callbackDate);
     const dateInput = formRef.current.elements.namedItem("callbackDate") as HTMLInputElement;
     const timeInput = formRef.current.elements.namedItem("callbackTime") as HTMLSelectElement;
     const phoneInput = formRef.current.elements.namedItem("callbackPhone") as HTMLInputElement;
 
     dateInput.setCustomValidity(wantsCallback && !callbackDate ? "Choose a callback date." : "");
     timeInput.setCustomValidity(callbackDate && !callbackTime ? "Choose a callback time." : "");
-    phoneInput.setCustomValidity(callbackDate && !callbackPhone ? "Add a phone number for the callback." : "");
-    setCallbackRequested(wantsCallback);
-
+    phoneInput.setCustomValidity(
+      callbackDate && !callbackPhone
+        ? "Add a phone number for the callback."
+        : callbackDate && !isValidPhone(callbackPhone)
+          ? "Enter a phone number with at least seven digits."
+          : "",
+    );
     return formRef.current.reportValidity() ? formData : null;
   }
 
@@ -145,6 +212,9 @@ export function BriefForm() {
 
       formRef.current?.reset();
       submissionIdsRef.current.delete(payloadKey);
+      setCallbackDate("");
+      setCallbackTime("");
+      setCallbackPhone("");
       setStatus("success");
     } catch {
       setStatus("send-error");
@@ -182,11 +252,11 @@ export function BriefForm() {
               onBlur={(event) => setAnswerWidth(event.currentTarget)}
             />
           </label>
-          and I’d like to make a
+          and I’m interested in
           <label className={styles.inlineField} htmlFor="projectType">
             <span className={styles.srOnly}>Project type</span>
             <select
-              className={styles.answerSelect}
+              className={`${styles.answerSelect} ${styles.projectTypeSelect}`}
               id="projectType"
               name="projectType"
               defaultValue=""
@@ -196,12 +266,12 @@ export function BriefForm() {
               <option value="" disabled>
                 choose a project
               </option>
-              <option>new website or customer journey</option>
-              <option>client portal or reporting tool</option>
-              <option>better existing website, app or product</option>
-              <option>sign-up, paid trial or subscription journey</option>
-              <option>simpler repeated manual work or connected systems</option>
-              <option>project I’m still working out</option>
+              <option value="a new website">A new website</option>
+              <option value="a client portal or reporting tool">A client portal / reporting</option>
+              <option value="improving an existing product">Improving a product</option>
+              <option value="a sign-up or subscription journey">A subscription service</option>
+              <option value="automating repeated manual work or connected systems">Automating a workflow</option>
+              <option value="exploring an idea">Exploring an idea</option>
             </select>
           </label>
           .
@@ -320,8 +390,15 @@ export function BriefForm() {
                   id="callbackDate"
                   name="callbackDate"
                   type="date"
+                  min={callbackDateMin}
+                  value={callbackDate}
                   onChange={(event) => {
-                    setCallbackRequested(Boolean(event.currentTarget.value));
+                    const date = event.currentTarget.value;
+                    setCallbackDate(date);
+                    setCallbackTime("");
+                    if (!date) {
+                      setCallbackPhone("");
+                    }
                     event.currentTarget.setCustomValidity("");
                   }}
                 />
@@ -333,22 +410,19 @@ export function BriefForm() {
                   className={`${styles.answerSelect} ${styles.timeSelect}`}
                   id="callbackTime"
                   name="callbackTime"
-                  defaultValue=""
+                  value={visibleCallbackTime}
                   required={callbackRequested}
+                  disabled={!callbackDate || callbackTimes.length === 0}
                   onChange={(event) => {
-                    setCallbackRequested(Boolean(event.currentTarget.value) || callbackRequested);
+                    setCallbackTime(event.currentTarget.value);
                     event.currentTarget.setCustomValidity("");
                   }}
                 >
-                  <option value="" disabled>time</option>
-                  {Array.from({ length: 17 }, (_, index) => {
-                    const minutes = 9 * 60 + index * 30;
-                    const value = `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
-                    return <option key={value} value={value}>{value}</option>;
-                  })}
+                  <option value="" disabled>{callbackDate && callbackTimes.length === 0 ? "choose another date" : "time"}</option>
+                  {callbackTimes.map((time) => <option key={time.value} value={time.value}>{time.label}</option>)}
                 </select>
               </label>
-              Sydney.
+              Sydney time.
             </p>
             <p>
               My callback number is
@@ -363,9 +437,13 @@ export function BriefForm() {
                   inputMode="tel"
                   placeholder="your phone number"
                   maxLength={40}
+                  title="Enter a phone number with at least seven digits."
                   required={callbackRequested}
+                  disabled={!callbackDate}
+                  value={callbackPhone}
                   onInput={(event) => {
                     setAnswerWidth(event.currentTarget);
+                    setCallbackPhone(event.currentTarget.value);
                     event.currentTarget.setCustomValidity("");
                   }}
                   onBlur={(event) => setAnswerWidth(event.currentTarget)}
@@ -394,12 +472,11 @@ export function BriefForm() {
           type="submit"
           disabled={!hydrated || status === "sending"}
         >
-          {!hydrated ? "Loading form…" : status === "sending" ? "Sending…" : "Send brief"}
+          {!hydrated ? "Loading form…" : status === "sending" ? "Sending…" : "Send brief*"}
         </button>
       </div>
       <p className={styles.handoffNote}>
-        This form does not subscribe you to marketing. Please do not include passwords,
-        live customer records or other sensitive material.
+        * We’ll email a copy of your brief to the address above.
       </p>
       <p
         className={`${styles.status} ${status === "send-error" ? styles.statusError : ""}`}
