@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   appendCallbackPreference,
   callbackPreferenceSuffix,
+  isFutureSydneyCallback,
   leadSubmissionSchema,
   MAX_PROJECT_NEED_LENGTH,
 } from "@/lib/leads/schema";
@@ -107,6 +108,19 @@ describe("leadSubmissionSchema", () => {
         callbackPhone: "0412 345 678",
       }).success,
     ).toBe(false);
+  });
+
+  it("allows later slots today and rejects elapsed Sydney slots across daylight saving", () => {
+    // 11:15 AEDT in Sydney on 29 November 2026.
+    const daylightSavingNow = new Date("2026-11-29T00:15:00.000Z");
+    expect(isFutureSydneyCallback("2026-11-29", "11:30", daylightSavingNow)).toBe(true);
+    expect(isFutureSydneyCallback("2026-11-29", "11:00", daylightSavingNow)).toBe(false);
+    expect(isFutureSydneyCallback("2026-11-29", "11:00", new Date("2026-11-28T23:00:00.000Z"))).toBe(true);
+
+    // 10:15 AEST in Sydney on 1 June 2026.
+    const standardTimeNow = new Date("2026-06-01T00:15:00.000Z");
+    expect(isFutureSydneyCallback("2026-06-01", "10:30", standardTimeNow)).toBe(true);
+    expect(isFutureSydneyCallback("2026-06-01", "10:00", standardTimeNow)).toBe(false);
   });
 
   it("reserves database capacity for callback details", () => {

@@ -33,22 +33,30 @@ const callbackTime = z.enum([
   "17:00",
 ]);
 
+type CallbackTime = z.infer<typeof callbackTime>;
+
 type CallbackPreference = {
   callbackDate: string;
-  callbackTime: z.infer<typeof callbackTime>;
+  callbackTime: CallbackTime;
   callbackPhone: string;
 };
 
-function sydneyDateToday() {
+function sydneyWallClock(now: Date) {
   const parts = new Intl.DateTimeFormat("en-AU", {
     timeZone: "Australia/Sydney",
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  }).formatToParts();
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(now);
   const part = (type: Intl.DateTimeFormatPartTypes) =>
     parts.find((item) => item.type === type)?.value;
-  return `${part("year")}-${part("month")}-${part("day")}`;
+  return {
+    date: `${part("year")}-${part("month")}-${part("day")}`,
+    time: `${part("hour")}:${part("minute")}`,
+  };
 }
 
 function isCalendarDate(value: string) {
@@ -59,6 +67,15 @@ function isCalendarDate(value: string) {
     date.getUTCMonth() === month - 1 &&
     date.getUTCDate() === day
   );
+}
+
+export function isFutureSydneyCallback(
+  callbackDate: string,
+  callbackTime: CallbackTime,
+  now = new Date(),
+) {
+  const current = sydneyWallClock(now);
+  return callbackDate > current.date || (callbackDate === current.date && callbackTime > current.time);
 }
 
 export function callbackPreferenceSuffix(callback: CallbackPreference) {
@@ -119,11 +136,11 @@ export const leadSubmissionSchema = z
 
     if (!value.callbackDate || !value.callbackTime || !value.callbackPhone) return;
 
-    if (!isCalendarDate(value.callbackDate) || value.callbackDate <= sydneyDateToday()) {
+    if (!isCalendarDate(value.callbackDate) || !isFutureSydneyCallback(value.callbackDate, value.callbackTime)) {
       context.addIssue({
         code: "custom",
         path: ["callbackDate"],
-        message: "Callback date must be a future date in Australia/Sydney.",
+        message: "Callback time must be in the future in Australia/Sydney.",
       });
       return;
     }
