@@ -2,6 +2,7 @@ import Image from "next/image";
 import { BriefForm } from "@/components/brief-form";
 import { Footer } from "@/components/footer";
 import { Navigation } from "@/components/navigation";
+import { SmoothAnchors } from "@/components/smooth-anchors";
 import { HeroReel, ProjectStage, StudioPortrait } from "@/components/studio-story-media";
 import { PHONE_DISPLAY, PHONE_HREF, PROJECTS, type Project } from "@/lib/site";
 
@@ -151,6 +152,7 @@ function ContactPrompt({ title }: { title: string }) {
 export function StudioHome() {
   return (
     <div id="top" className="site-frame">
+      <SmoothAnchors />
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>

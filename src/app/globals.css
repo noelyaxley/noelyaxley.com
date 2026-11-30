@@ -21,8 +21,12 @@
 }
 
 html {
-  scroll-behavior: smooth;
   scroll-padding-top: 96px;
+}
+
+/* Set by SmoothAnchors: direct links jump, links clicked on the page glide. */
+html[data-smooth-anchors] {
+  scroll-behavior: smooth;
 }
 
 body {
@@ -2128,7 +2132,8 @@ main:focus {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
+  html,
+  html[data-smooth-anchors] {
     scroll-behavior: auto;
   }
 

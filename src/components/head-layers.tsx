@@ -12,6 +12,8 @@ export function HeadLayers({ lidRotation }: HeadLayersProps) {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/head-bottom.webp"
+        width={1400}
+        height={1800}
         alt="Noel Yaxley"
         className="w-full h-auto block"
         draggable={false}
@@ -24,6 +26,8 @@ export function HeadLayers({ lidRotation }: HeadLayersProps) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/head-top.webp"
+          width={1400}
+          height={1800}
           alt=""
           className="w-full h-auto block"
           draggable={false}
