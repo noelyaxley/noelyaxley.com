@@ -87,7 +87,7 @@ describeDatabase("brief receipt PostgreSQL integration", () => {
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({
       to_email: "ada@example.com",
-      reply_to_email: "noel@upscalepm.com.au",
+      reply_to_email: "noel@noelyaxley.com",
     });
     expect(rows[0]?.text_body).toContain(homepage.projectNeed);
   });

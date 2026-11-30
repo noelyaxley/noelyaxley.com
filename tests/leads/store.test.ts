@@ -22,6 +22,7 @@ describe("storeLead", () => {
     const statement = call[0].join(" ");
     expect(statement).toContain("INSERT INTO brief_receipt_outbox");
     expect(statement).toContain("= 'homepage'");
+    expect(call).toContain("noel@noelyaxley.com");
     expect(call).toContain(
       "brief-receipt-v1/49b80bf4-32fd-4a82-8916-cab6ff004f2e",
     );

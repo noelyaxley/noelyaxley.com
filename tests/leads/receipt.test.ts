@@ -10,7 +10,7 @@ const receipt: BriefReceiptDelivery = {
   id: "3",
   submissionId: "49b80bf4-32fd-4a82-8916-cab6ff004f2e",
   toEmail: "ada@example.com",
-  replyToEmail: "noel@upscalepm.com.au",
+  replyToEmail: "noel@noelyaxley.com",
   fromEmail: "AI Creative by Noel Yaxley <briefs@noelyaxley.com>",
   subject: "Your project brief copy",
   textBody: "A plain-text project brief.",

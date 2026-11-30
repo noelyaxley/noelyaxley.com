@@ -1,5 +1,5 @@
 import {
-  FOOTER_EMAIL,
+  CONTACT_EMAIL,
   INSTAGRAM_URL,
   LINKEDIN_URL,
   PHONE_DISPLAY,
@@ -18,7 +18,7 @@ export function Footer() {
           </p>
         </div>
         <div className="footer-links" aria-label="Contact and social links">
-          <a href={`mailto:${FOOTER_EMAIL}`}>{FOOTER_EMAIL}</a>
+          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
           <a href={PHONE_HREF}>{PHONE_DISPLAY}</a>
           <a href={LINKEDIN_URL} target="_blank" rel="noreferrer">
             LinkedIn <span aria-hidden="true">↗</span>

@@ -1,5 +1,4 @@
-export const CONTACT_EMAIL = "noel@upscalepm.com.au";
-export const FOOTER_EMAIL = "noel@noelyaxley.com";
+export const CONTACT_EMAIL = "noel@noelyaxley.com";
 export const PHONE_DISPLAY = "02 9090 4480";
 export const PHONE_E164 = "+61290904480";
 export const PHONE_HREF = `tel:${PHONE_E164}`;

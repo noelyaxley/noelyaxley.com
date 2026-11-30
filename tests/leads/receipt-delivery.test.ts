@@ -6,7 +6,7 @@ const rawReceipt = {
   id: "3",
   submission_id: "49b80bf4-32fd-4a82-8916-cab6ff004f2e",
   to_email: "ada@example.com",
-  reply_to_email: "noel@upscalepm.com.au",
+  reply_to_email: "noel@noelyaxley.com",
   from_email: "AI Creative by Noel Yaxley <briefs@noelyaxley.com>",
   subject: "Your project brief copy",
   text_body: "A plain-text project brief.",
