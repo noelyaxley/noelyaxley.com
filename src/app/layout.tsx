@@ -26,9 +26,9 @@ const allura = localFont({
 
 const siteUrl = "https://noelyaxley.com";
 
-const title = "Business websites, client portals & software in Sydney | Noel Yaxley";
+const title = "AI automation, websites & software in Sydney | Noel Yaxley";
 const description =
-  "Work directly with Noel Yaxley on a business website, client portal, Shopify store or custom software. Start with a clear, fixed-price milestone.";
+  "Noel Yaxley builds websites, business software and AI automation for repetitive work in Sydney. Start with one fixed-price milestone.";
 
 export const metadata: Metadata = {
   title,

@@ -2,8 +2,8 @@ import Image from "next/image";
 import { BriefForm } from "@/components/brief-form";
 import { Footer } from "@/components/footer";
 import { Navigation } from "@/components/navigation";
-import { HeroReel, StudioStoryMedia } from "@/components/studio-story-media";
-import { PROJECTS } from "@/lib/site";
+import { HeroReel, ProjectStage, StudioPortrait } from "@/components/studio-story-media";
+import { PHONE_DISPLAY, PHONE_HREF, PROJECTS, type Project } from "@/lib/site";
 
 const PROCESS = [
   {
@@ -54,9 +54,101 @@ const WORKING_OPTIONS = [
   },
 ];
 
-export function StudioHome() {
-  const [leadProject, ...otherProjects] = PROJECTS;
+function ProjectTestimonial({ project, testimonial }: { project: string; testimonial: NonNullable<Project["testimonial"]> }) {
+  const isImaginelle = testimonial.photoVariant === "imaginelle";
+  const portrait = (
+    <span className={isImaginelle ? "testimonial-portrait testimonial-portrait--imaginelle" : "testimonial-portrait"}>
+      <Image
+        src={testimonial.photo}
+        alt={testimonial.photoAlt}
+        width={isImaginelle ? 1000 : 72}
+        height={isImaginelle ? 665 : 72}
+        sizes={isImaginelle ? "286px" : undefined}
+      />
+    </span>
+  );
 
+  return (
+    <figure id={testimonial.id} className="lead-testimonial">
+      <p className="mono-label">{project}</p>
+      <blockquote>“{testimonial.quote}”</blockquote>
+      <figcaption>
+        {testimonial.source ? (
+          <>
+            <a
+              className="testimonial-portrait-link"
+              href={testimonial.source}
+              aria-label={testimonial.sourceLabel}
+            >
+              {portrait}
+            </a>
+            <a className="testimonial-attribution-link" href={testimonial.source}>
+              <strong>{testimonial.name}</strong>
+              {testimonial.role}
+            </a>
+          </>
+        ) : (
+          <>
+            {portrait}
+            <span>
+              <strong>{testimonial.name}</strong>
+              {testimonial.role}
+            </span>
+          </>
+        )}
+      </figcaption>
+    </figure>
+  );
+}
+
+function ProjectCard({ project }: { project: Project }) {
+  return (
+    <article className="lead-project">
+      <div className="lead-project-media">
+        <ProjectStage screens={project.screens} />
+      </div>
+      <div className="lead-project-copy">
+        <div className="project-meta">
+          <p className="project-index">{project.index}</p>
+          <p className="mono-label">{project.label}</p>
+        </div>
+        <h3>{project.name}</h3>
+        <p className="project-description">{project.description}</p>
+        <p className="proof-note">{project.proof}</p>
+        <div className="project-links">
+          <a className="project-link" href={project.url} target="_blank" rel="noreferrer">
+            {project.linkLabel} <span aria-hidden="true">↗</span>
+          </a>
+          {project.caseStudyUrl ? (
+            <a className="project-link" href={project.caseStudyUrl}>
+              Case study <span aria-hidden="true">→</span>
+            </a>
+          ) : null}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function ContactPrompt({ title }: { title: string }) {
+  return (
+    <section className="contact-prompt" aria-label={title}>
+      <div className="shell contact-prompt-inner">
+        <h2>{title}</h2>
+        <div className="contact-prompt-actions">
+          <a className="button" href="#brief">
+            Start a brief
+          </a>
+          <a className="text-link" href={PHONE_HREF}>
+            Call {PHONE_DISPLAY}
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function StudioHome() {
   return (
     <div id="top" className="site-frame">
       <a className="skip-link" href="#main-content">
@@ -70,12 +162,13 @@ export function StudioHome() {
           <div className="cinema-hero-scrim" aria-hidden="true" />
           <div className="shell cinema-hero-copy">
             <h1 id="hero-title">
-              Websites, client portals and software built around your business.
+              Websites, software and AI automation built around your business.
             </h1>
             <p className="hero-lead">
-              If your team retypes bookings, chases documents by email or loses
-              customers at checkout, I build a simpler way to get that job done. I
-              also help founders make an existing product work better.
+              If your team retypes bookings, chases documents or loses customers at
+              checkout, I build a simpler way to get that job done. Where AI helps,
+              it can read the PDF, sort the inbox or draft the reply. We agree what
+              a person checks. I also help founders improve an existing product.
             </p>
             <p className="hero-price-note">
               Fixed price, written scope, 50% to start and 50% on acceptance.
@@ -103,109 +196,38 @@ export function StudioHome() {
         </div>
 
         <section id="work" className="section shell" aria-labelledby="work-title">
-          <div className="section-heading heading-split">
-            <div>
+          <div className="section-heading work-heading">
+            <div className="work-title">
               <p className="mono-label">Selected work</p>
               <h2 id="work-title">Websites and software I’ve built.</h2>
             </div>
-            <p>
-              Explore delivered work across project reporting, a B2B marketplace,
-              booking coordination and a custom Shopify product.
+            <StudioPortrait />
+            <p className="work-intro">
+              Explore work across project reporting, a B2B marketplace, booking
+              coordination and a custom Shopify store.
             </p>
           </div>
 
-          <article className="lead-project">
-            <div className="lead-project-media">
-              <StudioStoryMedia />
-            </div>
-            <div className="lead-project-copy">
-              <p className="project-index">{leadProject.index}</p>
-              <p className="mono-label">{leadProject.label}</p>
-              <h3>{leadProject.name}</h3>
-              <p className="project-description">{leadProject.description}</p>
-              <p className="proof-note">{leadProject.proof}</p>
-              <a
-                className="project-link"
-                href={leadProject.url}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Visit UpScale.Build <span aria-hidden="true">↗</span>
-              </a>
-            </div>
-            <figure id="upscale-build-testimonial" className="lead-testimonial">
-              <blockquote>
-                “We used UpScale.Build to share documents and track project activity in one place. I was impressed by how well the platform Noel built for his own team kept ours aligned throughout delivery.”
-              </blockquote>
-              <figcaption>
-                <span className="testimonial-portrait">
-                  <Image src="/proof/granville-ceo.webp" alt="" width={72} height={72} />
-                </span>
-                <span><strong>Steve Rodriguez</strong>CEO, Granville Diggers Club</span>
-              </figcaption>
-            </figure>
-          </article>
+          <div className="project-list">
+            {PROJECTS.map((project) => (
+              <ProjectCard project={project} key={project.name} />
+            ))}
+          </div>
 
-          <div className="project-ledger">
-            {otherProjects.map((project) => {
-              const testimonial = project.testimonial;
-              const [testimonialName, testimonialRole] = testimonial?.attribution.split(", ", 2) ?? [];
-
-              return (
-                <article className="project-row" key={project.name}>
-                  <div className="project-row-number">{project.index}</div>
-                  <div className="project-row-title">
-                    <h3>{project.name}</h3>
-                    <p className="mono-label">{project.label}</p>
-                  </div>
-                  <div className="project-row-copy">
-                    <p>{project.description}</p>
-                    {testimonial ? (
-                      <figure className="project-testimonial">
-                        <blockquote>“{testimonial.quote}”</blockquote>
-                        <figcaption>
-                          <a
-                            className="testimonial-portrait-link"
-                            href={testimonial.photoSource}
-                            aria-label={testimonial.photoCaption}
-                          >
-                            <span className="testimonial-portrait testimonial-portrait--imaginelle">
-                              <Image
-                                src={testimonial.photo}
-                                width={1000}
-                                height={665}
-                                sizes="286px"
-                                alt="Imaginelle founders Gabby and Will standing between warehouse shelves"
-                              />
-                            </span>
-                          </a>
-                          <a className="testimonial-attribution-link" href={testimonial.photoSource}>
-                            <strong>{testimonialName}</strong>
-                            {testimonialRole}
-                          </a>
-                        </figcaption>
-                      </figure>
-                    ) : (
-                      <small>{project.proof}</small>
-                    )}
-                  </div>
-                  {project.url ? (
-                    <div className="project-row-actions">
-                      {project.caseStudyUrl ? <a className="project-row-link" href={project.caseStudyUrl}>Case study <span aria-hidden="true">→</span></a> : null}
-                      <a className="project-row-link" href={project.url} target="_blank" rel="noreferrer" aria-label={`Visit ${project.name}`}>
-                        Visit <span aria-hidden="true">↗</span>
-                      </a>
-                    </div>
-                  ) : (
-                    <span className="project-row-link" aria-label={`${project.name} public viewing is unavailable`}>
-                      Viewing unavailable
-                    </span>
-                  )}
-                </article>
-              );
-            })}
+          <div className="testimonial-grid">
+            {PROJECTS.map((project) =>
+              project.testimonial ? (
+                <ProjectTestimonial
+                  project={project.name}
+                  testimonial={project.testimonial}
+                  key={project.name}
+                />
+              ) : null,
+            )}
           </div>
         </section>
+
+        <ContactPrompt title="Have something similar in mind?" />
 
         <section id="process" className="section process-section" aria-labelledby="process-title">
           <div className="shell">
@@ -226,7 +248,8 @@ export function StudioHome() {
               ))}
             </ol>
 
-            <div className="journey-card">
+            <details className="journey-card">
+              <summary>See an example</summary>
               <div className="journey-heading">
                 <p className="mono-label cobalt-text">Illustrative two-lane journey</p>
                 <p>Example only / not a delivered client result</p>
@@ -250,7 +273,7 @@ export function StudioHome() {
               <p className="journey-outcome">
                 Outcome <strong>One journey / one owner / one acceptance test</strong>
               </p>
-            </div>
+            </details>
           </div>
         </section>
 
@@ -283,71 +306,85 @@ export function StudioHome() {
           </div>
         </section>
 
+        <section id="brief" className="brief-section" aria-labelledby="brief-heading">
+          <div className="shell">
+            <div className="brief-layout">
+              <div className="brief-photo">
+                <Image
+                  src="/editorial/brief-desk.webp"
+                  alt="Sunlight falling across a desk with a laptop, notebook and small work objects"
+                  width={1600}
+                  height={2269}
+                  sizes="(max-width: 760px) 100vw, 36vw"
+                />
+                <p className="brief-call">
+                  <span>Prefer to talk?</span>
+                  <a href={PHONE_HREF}>Call {PHONE_DISPLAY}</a>
+                </p>
+              </div>
+              <BriefForm />
+            </div>
+          </div>
+        </section>
+
         <section className="section boundary-section" aria-labelledby="boundaries-title">
           <div className="shell boundary-grid">
             <div>
               <p className="mono-label">Ownership and running costs</p>
               <h2 id="boundaries-title">What you own and what it costs to run.</h2>
-            </div>
-            <div className="boundary-list">
-              <div>
-                <span>01</span>
-                <h3>Accounts and access</h3>
-                <p>
-                  The agreement records who owns the domain, source repository,
-                  hosting, data and third-party accounts.
-                </p>
-              </div>
-              <div>
-                <span>02</span>
-                <h3>External services</h3>
-                <p>
-                  Provider fees, usage limits and ongoing bills are shown separately
-                  from my delivery fee before they are introduced.
-                </p>
-              </div>
-              <div>
-                <span>03</span>
-                <h3>Data and AI</h3>
-                <p>
-                  We agree what data a provider may receive and where human approval
-                  is required. Early demonstrations use synthetic or redacted inputs.
-                </p>
-              </div>
-              <div>
-                <span>04</span>
-                <h3>Handover and support</h3>
-                <p>
-                  Access, release notes, dependencies and known issues are handed over.
-                  Ongoing care is a separate choice, not a lock-in.
-                </p>
+              <div className="faq-list boundary-list">
+                <details>
+                  <summary>Accounts and access</summary>
+                  <p>
+                    The agreement records who owns the domain, source repository,
+                    hosting, data and third-party accounts.
+                  </p>
+                </details>
+                <details>
+                  <summary>External services</summary>
+                  <p>
+                    Provider fees, usage limits and ongoing bills are shown separately
+                    from my delivery fee before they are introduced.
+                  </p>
+                </details>
+                <details>
+                  <summary>Data and AI</summary>
+                  <p>
+                    We agree what data a provider may receive and where human approval
+                    is required. Early demonstrations use synthetic or redacted inputs.
+                  </p>
+                </details>
+                <details>
+                  <summary>Handover and support</summary>
+                  <p>
+                    Access, release notes, dependencies and known issues are handed over.
+                    Ongoing care is a separate choice, not a lock-in.
+                  </p>
+                </details>
               </div>
             </div>
-          </div>
-        </section>
-
-        <section className="section shell fit-section" aria-labelledby="fit-title">
-          <div className="fit-intro">
-            <p className="mono-label">A useful fit check</p>
-            <h2 id="fit-title">The work needs a decision, not just a list of features.</h2>
-          </div>
-          <div className="fit-columns">
-            <div className="fit-column fit-yes">
-              <p className="fit-label">Likely a fit</p>
-              <ul>
-                <li>You can name the person and action that should become easier.</li>
-                <li>You have a first workflow to improve, such as reporting, a client portal, sign-up or approval.</li>
-                <li>You want one person to design and build the first working result.</li>
-                <li>You can give access, review decisions and accept against clear criteria.</li>
-              </ul>
-            </div>
-            <div className="fit-column">
-              <p className="fit-label">Probably not this model</p>
-              <ul>
-                <li>You need a large permanent delivery team or round-the-clock operations.</li>
-                <li>The scope cannot be tested or owned by an authorised decision-maker.</li>
-                <li>You want to upload sensitive records before the project is scoped.</li>
-              </ul>
+            <div>
+              <p className="mono-label">A useful fit check</p>
+              <h2>The work needs a decision, not just a list of features.</h2>
+              <div className="faq-list boundary-list">
+                <details>
+                  <summary>Likely a fit</summary>
+                  <ul>
+                    <li>You can name the person and action that should become easier.</li>
+                    <li>You have a first workflow to improve, such as reporting, a client portal, sign-up or approval.</li>
+                    <li>You want one person to design and build the first working result.</li>
+                    <li>You can give access, review decisions and accept against clear criteria.</li>
+                  </ul>
+                </details>
+                <details>
+                  <summary>Probably not this model</summary>
+                  <ul>
+                    <li>You need a large permanent delivery team or round-the-clock operations.</li>
+                    <li>The scope cannot be tested or owned by an authorised decision-maker.</li>
+                    <li>You want to upload sensitive records before the project is scoped.</li>
+                  </ul>
+                </details>
+              </div>
             </div>
           </div>
         </section>
@@ -393,6 +430,20 @@ export function StudioHome() {
                 </p>
               </details>
               <details>
+                <summary>Does my project need AI?</summary>
+                <p>
+                  Often it doesn’t. If ordinary software or a tool you already own does
+                  the job, I’ll say so.
+                </p>
+              </details>
+              <details>
+                <summary>What if the AI gets something wrong?</summary>
+                <p>
+                  Before I build, we agree which results a person must check, how a
+                  mistake is corrected and what data the AI provider receives.
+                </p>
+              </details>
+              <details>
                 <summary>Can I pay on this website?</summary>
                 <p>
                   Not publicly. Payment only follows an accepted written agreement and
@@ -404,22 +455,7 @@ export function StudioHome() {
           </div>
         </section>
 
-        <section id="brief" className="brief-section" aria-labelledby="brief-heading">
-          <div className="shell">
-            <div className="brief-layout">
-              <div className="brief-photo">
-                <Image
-                  src="/editorial/brief-desk.webp"
-                  alt="Sunlight falling across a desk with a laptop, notebook and small work objects"
-                  width={1600}
-                  height={2269}
-                  sizes="(max-width: 760px) 100vw, 36vw"
-                />
-              </div>
-              <BriefForm />
-            </div>
-          </div>
-        </section>
+        <ContactPrompt title="Ready to talk about your project?" />
       </main>
 
       <Footer />

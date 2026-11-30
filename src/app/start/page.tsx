@@ -62,7 +62,7 @@ export default function StartPage() {
 
       <section className={`${styles.shell} ${styles.hero}`} aria-labelledby="start-title">
         <div className={styles.heroCopy}>
-          <p className={styles.eyebrow}>Websites, software and practical automation</p>
+          <p className={styles.eyebrow}>Websites, software and AI automation</p>
           <h1 id="start-title">Start with a clear plan for your website, portal or software.</h1>
           <p className={styles.heroLead}>
             Tell me what you want customers or your team to do, and where they get stuck today.

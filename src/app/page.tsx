@@ -1,18 +1,19 @@
 import { StudioHome } from "@/components/studio-home";
-import { LINKEDIN_URL } from "@/lib/site";
+import { LINKEDIN_URL, PHONE_E164 } from "@/lib/site";
 
 const studioService = {
   "@context": "https://schema.org",
   "@type": "Service",
   "@id": "https://noelyaxley.com/#service",
   url: "https://noelyaxley.com/",
-  name: "Business websites and custom software development",
-  serviceType: ["Website design and development", "Custom software development", "Shopify development"],
+  name: "Business websites, custom software and AI automation",
+  serviceType: ["Website design and development", "Custom software development", "Shopify development", "AI automation"],
   provider: {
     "@type": "Person",
     "@id": "https://noelyaxley.com/#noel",
     name: "Noel Yaxley",
     url: "https://noelyaxley.com/",
+    telephone: PHONE_E164,
     sameAs: [LINKEDIN_URL],
     workLocation: { "@type": "Place", name: "Sydney, Australia" },
   },

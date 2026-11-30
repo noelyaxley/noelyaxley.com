@@ -271,6 +271,7 @@ export function BriefForm() {
               <option value="improving an existing product">Improving a product</option>
               <option value="a sign-up or subscription journey">A subscription service</option>
               <option value="automating repeated manual work or connected systems">Automating a workflow</option>
+              <option value="using AI in my business">Using AI in my business</option>
               <option value="exploring an idea">Exploring an idea</option>
             </select>
           </label>

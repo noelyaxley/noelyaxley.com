@@ -9,6 +9,7 @@ import {
   useMotionValue,
 } from "framer-motion";
 import { HeadLayers } from "@/components/head-layers";
+import type { Project } from "@/lib/site";
 
 function subscribeToMotionPreference(onStoreChange: () => void) {
   const query = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -28,23 +29,38 @@ function useReducedMotionPreference() {
   );
 }
 
-export function StudioStoryMedia() {
-  const stageRef = useRef<HTMLElement>(null);
+export function StudioPortrait() {
+  const portraitRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotionPreference();
+  const { scrollYProgress } = useScroll({
+    target: portraitRef,
+    offset: ["start 0.35", "end start"],
+  });
+  const lidRotation = useTransform(scrollYProgress, [0, 0.7], [0, -13]);
+  const staticLidRotation = useMotionValue(0);
+
+  return (
+    <div ref={portraitRef} className="work-portrait">
+      <HeadLayers lidRotation={reduceMotion ? staticLidRotation : lidRotation} />
+    </div>
+  );
+}
+
+export function ProjectStage({ screens }: { screens: Project["screens"] }) {
+  const stageRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotionPreference();
   const { scrollYProgress } = useScroll({
     target: stageRef,
-    offset: ["start start", "end start"],
+    offset: ["start end", "end start"],
   });
-  const portraitY = useTransform(scrollYProgress, [0, 1], [0, -54]);
-  const portraitX = useTransform(scrollYProgress, [0, 1], [0, -42]);
-  const portraitOpacity = useTransform(scrollYProgress, [0, 1], [1, 0.62]);
-  const lidRotation = useTransform(scrollYProgress, [0, 0.8], [0, -13]);
-  const staticLidRotation = useMotionValue(0);
-  const proofY = useTransform(scrollYProgress, [0, 1], [42, -18]);
-  const proofScale = useTransform(scrollYProgress, [0, 1], [0.94, 1]);
+  const proofY = useTransform(scrollYProgress, [0, 1], [22, -22]);
+  const proofScale = useTransform(scrollYProgress, [0, 0.5], [0.95, 1]);
 
   return (
-    <figure ref={stageRef} className="story-stage" aria-labelledby="story-caption">
+    <div
+      ref={stageRef}
+      className={screens.tablet ? "story-stage story-stage--devices" : "story-stage"}
+    >
       <motion.div
         className="story-proof"
         style={reduceMotion ? undefined : { y: proofY, scale: proofScale }}
@@ -54,54 +70,40 @@ export function StudioStoryMedia() {
             <span />
             <span />
             <span />
-            <small>WEB / PROJECT OVERVIEW</small>
+            <small>{screens.windowLabel}</small>
           </div>
           <Image
-            src="/proof/upscale-web.png"
-            alt="UpScale.Build web project overview using fictional demonstration data"
-            width={1600}
-            height={900}
-            sizes="(max-width: 900px) 88vw, 45vw"
+            src={screens.web.src}
+            alt={screens.web.alt}
+            width={screens.web.width}
+            height={screens.web.height}
+            sizes="(max-width: 1080px) 88vw, 45vw"
           />
         </div>
-        <div className="story-device story-device-tablet" aria-hidden="true">
-          <span>iPad</span>
-          <Image
-            src="/proof/upscale-ipad.png"
-            alt=""
-            width={2752}
-            height={2064}
-            sizes="(max-width: 900px) 38vw, 17vw"
-          />
-        </div>
+        {screens.tablet ? (
+          <div className="story-device story-device-tablet" aria-hidden="true">
+            <span>iPad</span>
+            <Image
+              src={screens.tablet.src}
+              alt=""
+              width={screens.tablet.width}
+              height={screens.tablet.height}
+              sizes="(max-width: 1080px) 42vw, 20vw"
+            />
+          </div>
+        ) : null}
         <div className="story-device story-device-phone" aria-hidden="true">
-          <span>iPhone</span>
+          {screens.phone.label ? <span>{screens.phone.label}</span> : null}
           <Image
-            src="/proof/upscale-iphone.png"
+            src={screens.phone.src}
             alt=""
-            width={1284}
-            height={2778}
-            sizes="(max-width: 900px) 22vw, 9vw"
+            width={screens.phone.width}
+            height={screens.phone.height}
+            sizes="(max-width: 1080px) 20vw, 10vw"
           />
         </div>
       </motion.div>
-
-      <motion.div
-        className="story-portrait"
-        style={
-          reduceMotion
-            ? undefined
-            : { x: portraitX, y: portraitY, opacity: portraitOpacity }
-        }
-      >
-        <HeadLayers lidRotation={reduceMotion ? staticLidRotation : lidRotation} />
-      </motion.div>
-
-      <figcaption id="story-caption" className="story-caption">
-        <strong>UpScale.Build</strong>
-        <span>Interfaces use fictional demonstration data.</span>
-      </figcaption>
-    </figure>
+    </div>
   );
 }
 

@@ -1,6 +1,16 @@
 export const CONTACT_EMAIL = "noel@upscalepm.com.au";
+export const FOOTER_EMAIL = "noel@noelyaxley.com";
+export const PHONE_DISPLAY = "02 9090 4480";
+export const PHONE_E164 = "+61290904480";
+export const PHONE_HREF = `tel:${PHONE_E164}`;
 export const LINKEDIN_URL = "https://linkedin.com/in/noelyaxley";
 export const INSTAGRAM_URL = "https://www.instagram.com/nyaxley";
+
+export type ProjectScreen = {
+  src: string;
+  width: number;
+  height: number;
+};
 
 export type Project = {
   index: string;
@@ -8,16 +18,25 @@ export type Project = {
   label: string;
   description: string;
   proof: string;
-  url?: string;
+  url: string;
+  linkLabel: string;
   caseStudyUrl?: string;
-  image?: string;
-  imageAlt?: string;
+  screens: {
+    windowLabel: string;
+    web: ProjectScreen & { alt: string };
+    tablet?: ProjectScreen;
+    phone: ProjectScreen & { label?: string };
+  };
   testimonial?: {
+    id: string;
     quote: string;
-    attribution: string;
+    name: string;
+    role: string;
     photo: string;
-    photoCaption: string;
-    photoSource: string;
+    photoAlt: string;
+    photoVariant?: "imaginelle";
+    source?: string;
+    sourceLabel?: string;
   };
 };
 
@@ -30,9 +49,27 @@ export const PROJECTS: Project[] = [
       "A project workspace that brings cost position, claims, variations and site records into one recognisable journey across devices.",
     proof: "Web, iPhone and iPad interfaces shown with fictional project data.",
     url: "https://upscale.build/",
-    image: "/proof/upscale-web.png",
-    imageAlt:
-      "UpScale.Build web project overview for the fictional Civic Square Demonstration project",
+    linkLabel: "Visit UpScale.Build",
+    screens: {
+      windowLabel: "Web / project overview",
+      web: {
+        src: "/proof/upscale-web.png",
+        width: 1600,
+        height: 900,
+        alt: "UpScale.Build web project overview using fictional demonstration data",
+      },
+      tablet: { src: "/proof/upscale-ipad.png", width: 2752, height: 2064 },
+      phone: { src: "/proof/upscale-iphone.png", width: 1284, height: 2778, label: "iPhone" },
+    },
+    testimonial: {
+      id: "upscale-build-testimonial",
+      quote:
+        "We used UpScale.Build to share documents and track project activity in one place. I was impressed by how well the platform Noel built for his own team kept ours aligned throughout delivery.",
+      name: "Steve Rodriguez",
+      role: "CEO, Granville Diggers Club",
+      photo: "/proof/granville-ceo.webp",
+      photoAlt: "",
+    },
   },
   {
     index: "02",
@@ -42,13 +79,29 @@ export const PROJECTS: Project[] = [
       "A documentation-first surplus-material marketplace experience where organisations can assess lots and supporting information before they enquire.",
     proof: "Public journey: browse, assess documentation and enquire.",
     url: "https://surply.com.au/",
+    linkLabel: "Visit Surply",
     caseStudyUrl: "/work/surply",
+    screens: {
+      windowLabel: "surply.com.au",
+      web: {
+        src: "/proof/surply-web.webp",
+        width: 1600,
+        height: 1000,
+        alt: "Surply home page with routes to browse materials or sell surplus",
+      },
+      phone: { src: "/proof/surply-mobile.webp", width: 600, height: 1298 },
+    },
     testimonial: {
-      quote: "We had excess stock and needed a way to sell it. Noel quickly built a marketplace we now use to trade surplus materials with other manufacturers.",
-      attribution: "Will and Gabby Magin, co-founders of Imaginelle",
+      id: "surply-testimonial",
+      quote:
+        "We had excess stock and needed a way to sell it. Noel quickly built a marketplace we now use to trade surplus materials with other manufacturers.",
+      name: "Will and Gabby Magin",
+      role: "co-founders of Imaginelle",
       photo: "/proof/imaginelle-founders.webp",
-      photoCaption: "Gabby and Will at the Imaginelle warehouse.",
-      photoSource: "https://imaginelle.com.au/about-imaginelle",
+      photoAlt: "Imaginelle founders Gabby and Will standing between warehouse shelves",
+      photoVariant: "imaginelle",
+      source: "https://imaginelle.com.au/about-imaginelle",
+      sourceLabel: "Gabby and Will at the Imaginelle warehouse.",
     },
   },
   {
@@ -59,25 +112,57 @@ export const PROJECTS: Project[] = [
       "A two-sided short-term-rental turnover experience connecting calendar timing, cleaner instructions, status and photo evidence.",
     proof: "Public host and cleaner journey.",
     url: "https://www.turnz.com.au/",
-    image: "/screenshots/turnz.png",
-    imageAlt: "Turnz public website for hosts and cleaners",
+    linkLabel: "Visit Turnz",
+    screens: {
+      windowLabel: "turnz.com.au",
+      web: {
+        src: "/proof/turnz-web.webp",
+        width: 1600,
+        height: 1000,
+        alt: "Turnz home page with separate routes for hosts and cleaners",
+      },
+      phone: { src: "/proof/turnz-mobile.webp", width: 600, height: 1298 },
+    },
   },
   {
     index: "04",
+    name: "AgeLab",
+    label: "Custom Shopify store / formula builder",
+    description:
+      "A custom Shopify storefront where shoppers create their own formula, as a capsule or a powder sachet. They choose ingredients, set the amounts and see the running total.",
+    proof: "In development. The builder is open to try; nothing is on sale and choices are not saved.",
+    url: "https://agelab.com.au/builder",
+    linkLabel: "Create your own formula",
+    screens: {
+      windowLabel: "agelab.com.au / formula builder",
+      web: {
+        src: "/proof/agelab-web.webp",
+        width: 1600,
+        height: 1000,
+        alt: "AgeLab formula builder with three ingredients and their amounts in a capsule",
+      },
+      phone: { src: "/proof/agelab-mobile.webp", width: 600, height: 1298 },
+    },
+  },
+  {
+    index: "05",
     name: "Nanify",
     label: "Private, two-sided intake",
     description:
       "A private-nanny placement experience with separate household and nanny paths, designed around personal introductions rather than public profiles.",
     proof: "Public household and nanny intake.",
     url: "https://nanify.com.au/",
-  },
-  {
-    index: "05",
-    name: "AgeLab",
-    label: "Custom Shopify / configurable product",
-    description:
-      "A custom storefront and formula-builder journey that lets shoppers choose ingredients, amounts and product format.",
-    proof: "Custom storefront and product-configuration interface. Public viewing is currently unavailable.",
+    linkLabel: "Visit Nanify",
+    screens: {
+      windowLabel: "nanify.com.au",
+      web: {
+        src: "/proof/nanify-web.webp",
+        width: 1600,
+        height: 1000,
+        alt: "Nanify home page inviting households to request an introduction",
+      },
+      phone: { src: "/proof/nanify-mobile.webp", width: 600, height: 1298 },
+    },
   },
 ];
 
