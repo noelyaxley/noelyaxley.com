@@ -1,3 +1,7 @@
+export const BRAND_NAME = "AI Creative by Noel Yaxley";
+export const HOME_TITLE = `${BRAND_NAME} — AI automation, websites and software in Sydney.`;
+export const START_TITLE = `Start a website or software project | ${BRAND_NAME}`;
+
 export const CONTACT_EMAIL = "noel@noelyaxley.com";
 export const PHONE_DISPLAY = "02 9090 4480";
 export const PHONE_E164 = "+61290904480";

@@ -1,28 +1,33 @@
+import Image from "next/image";
+
 type WordmarkProps = {
-  className: string;
+  className?: string;
   href?: string;
 };
 
 export function Wordmark({ className, href }: WordmarkProps) {
   const content = (
-    <>
-      <span className="wordmark-title">AI CREATIVE</span>
-      <span className="wordmark-signature">by Noel Yaxley</span>
-    </>
+    <Image
+      src="/brand/ai-creative.svg"
+      width={194}
+      height={33}
+      alt="AI Creative — Software & Automation"
+      unoptimized
+    />
   );
 
-  const sharedClassName = `wordmark ${className}`;
+  const sharedClassName = className ? `wordmark ${className}` : "wordmark";
 
   if (!href) {
     return (
-      <div className={sharedClassName} aria-label="AI Creative by Noel Yaxley">
+      <div className={sharedClassName}>
         {content}
       </div>
     );
   }
 
   return (
-    <a className={sharedClassName} href={href} aria-label="AI Creative by Noel Yaxley, home">
+    <a className={sharedClassName} href={href} aria-label="AI Creative by Noel Yaxley, home. Software & Automation.">
       {content}
     </a>
   );

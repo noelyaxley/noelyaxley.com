@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BRAND_NAME, HOME_TITLE } from "@/lib/site";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -16,46 +17,37 @@ const plexMono = localFont({
   display: "swap",
 });
 
-const allura = localFont({
-  src: "./fonts/Allura-wordmark-latin.woff2",
-  variable: "--font-allura",
-  weight: "400",
-  display: "swap",
-  fallback: ["cursive"],
-});
-
 const siteUrl = "https://noelyaxley.com";
 
-const title = "AI automation, websites & software in Sydney | Noel Yaxley";
 const description =
-  "Noel Yaxley builds websites, business software and AI automation for repetitive work in Sydney. Start with one fixed-price milestone.";
+  "AI Creative by Noel Yaxley builds websites, business software and AI automation in Sydney. Send a brief to get a written scope and fixed price for your first milestone.";
 
 export const metadata: Metadata = {
-  title,
+  title: HOME_TITLE,
   description,
   metadataBase: new URL(siteUrl),
   alternates: { canonical: siteUrl },
   openGraph: {
-    title,
+    title: HOME_TITLE,
     description,
     url: siteUrl,
-    siteName: "Noel Yaxley",
+    siteName: BRAND_NAME,
     locale: "en_AU",
     images: [
       {
-        url: "/proof/upscale-web.png",
-        width: 1600,
-        height: 900,
-        alt: "UpScale.Build project workspace using fictional demonstration data",
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "AI Creative by Noel Yaxley — software and automation",
       },
     ],
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title,
+    title: HOME_TITLE,
     description,
-    images: ["/proof/upscale-web.png"],
+    images: ["/og-image.png"],
   },
 };
 
@@ -66,7 +58,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en-AU">
-      <body className={`${instrumentSans.variable} ${plexMono.variable} ${allura.variable}`}>
+      <body className={`${instrumentSans.variable} ${plexMono.variable}`}>
         {children}
       </body>
     </html>

@@ -1,4 +1,5 @@
 import {
+  BRAND_NAME,
   CONTACT_EMAIL,
   INSTAGRAM_URL,
   LINKEDIN_URL,
@@ -11,7 +12,7 @@ export function Footer() {
     <footer className="site-footer">
       <div className="shell footer-grid">
         <div>
-          <p className="mono-label footer-kicker">Noel Yaxley / Sydney</p>
+          <p className="mono-label footer-kicker">{BRAND_NAME} / Sydney</p>
           <p className="footer-statement">
             Build the right thing.<br />
             Leave it ready to run.
@@ -32,7 +33,7 @@ export function Footer() {
             Project terms, ownership, third-party costs and support boundaries are
             agreed in writing before work starts.
           </p>
-          <p>&copy; {new Date().getFullYear()} Noel Yaxley</p>
+          <p>&copy; {new Date().getFullYear()} {BRAND_NAME}</p>
         </div>
       </div>
     </footer>

@@ -1,3 +1,4 @@
+import { HOME_TITLE, START_TITLE } from "@/lib/site";
 import type { HubSpotDeliveryLead } from "@/lib/leads/delivery-store";
 
 export type HubSpotConfig = {
@@ -60,9 +61,7 @@ export function buildHubSpotPayload(lead: HubSpotDeliveryLead) {
       pageUri: isHomepage
         ? "https://noelyaxley.com/"
         : "https://noelyaxley.com/start",
-      pageName: isHomepage
-        ? "Noel Yaxley Studio"
-        : "Start a website or software project | Noel Yaxley",
+      pageName: isHomepage ? HOME_TITLE : START_TITLE,
     },
   };
 }

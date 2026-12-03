@@ -5,7 +5,7 @@ export function Navigation() {
   return (
     <header className="site-header">
       <div className="shell nav-shell">
-        <Wordmark className="wordmark" href="#top" />
+        <Wordmark href="#top" />
         <nav className="primary-nav" aria-label="Main navigation">
           {NAVIGATION.map((item) => (
             <a key={item.href} href={item.href}>

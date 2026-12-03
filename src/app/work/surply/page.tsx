@@ -2,28 +2,31 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
+import { BRAND_NAME } from "@/lib/site";
 import { Footer } from "@/components/footer";
 import { Wordmark } from "@/components/wordmark";
 import styles from "./surply.module.css";
 
 const canonicalUrl = "https://noelyaxley.com/work/surply";
 
+const title = `Surply case study | ${BRAND_NAME}`;
+
 export const metadata: Metadata = {
-  title: "Surply case study | Noel Yaxley",
+  title,
   description:
     "How Noel designed and built Surply, a B2B marketplace that helps Australian manufacturers turn excess materials into a documented opportunity for another production team.",
   alternates: { canonical: canonicalUrl },
   openGraph: {
-    title: "Surply case study | Noel Yaxley",
+    title,
     description: "A documentation-led marketplace for surplus materials, designed and built for Imaginelle.",
     url: canonicalUrl,
-    siteName: "Noel Yaxley",
+    siteName: BRAND_NAME,
     type: "article",
     images: [{ url: "/case-studies/surply/marketplace-home.png", width: 1440, height: 4131, alt: "Surply marketplace home screen" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Surply case study | Noel Yaxley",
+    title,
     description: "A documentation-led marketplace for surplus materials, designed and built for Imaginelle.",
     images: ["/case-studies/surply/marketplace-home.png"],
   },

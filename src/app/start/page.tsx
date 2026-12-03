@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { BRAND_NAME, START_TITLE } from "@/lib/site";
 import { StartLeadForm } from "@/components/start-lead-form";
 import { Wordmark } from "@/components/wordmark";
 import styles from "./start.module.css";
@@ -7,7 +8,7 @@ import styles from "./start.module.css";
 const canonicalUrl = "https://noelyaxley.com/start";
 
 export const metadata: Metadata = {
-  title: "Start a website or software project | Noel Yaxley",
+  title: START_TITLE,
   description:
     "Tell Noel what needs to become easier and get a practical next step for a website, client portal, software product, Shopify store or workflow.",
   alternates: { canonical: canonicalUrl },
@@ -23,11 +24,11 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Start a website or software project | Noel Yaxley",
+    title: START_TITLE,
     description:
       "One clear enquiry. A practical next step for your website, software or workflow.",
     url: canonicalUrl,
-    siteName: "Noel Yaxley Studio",
+    siteName: BRAND_NAME,
     images: [
       {
         url: "/proof/upscale-web.png",
@@ -40,7 +41,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Start a website or software project | Noel Yaxley",
+    title: START_TITLE,
     description:
       "One clear enquiry. A practical next step for your website, software or workflow.",
     images: ["/proof/upscale-web.png"],
@@ -119,7 +120,7 @@ export default function StartPage() {
       </section>
 
       <footer className={`${styles.shell} ${styles.footer}`}>
-        <span>Noel Yaxley Studio</span>
+        <span>{BRAND_NAME}</span>
         <span>Sydney, Australia</span>
       </footer>
     </main>

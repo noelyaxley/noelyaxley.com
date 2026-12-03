@@ -114,35 +114,18 @@ main:focus {
 }
 
 .wordmark {
-  --wordmark-ink: var(--ink);
-  display: flex;
-  width: 125px;
-  flex-direction: column;
-  color: var(--wordmark-ink);
-  line-height: 1;
-  text-decoration: none;
-}
-
-.wordmark-title {
   display: block;
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: 0.055em;
-  line-height: 1.1;
-  white-space: nowrap;
+  width: 194px;
+  max-width: 100%;
 }
 
-.wordmark-signature {
+.wordmark img {
   width: 100%;
-  margin-top: -1px;
-  font-family: var(--font-allura), cursive;
-  font-size: 23px;
-  font-style: normal;
-  font-weight: 400;
-  letter-spacing: 0.01em;
-  line-height: 1;
-  text-align: left;
-  white-space: nowrap;
+  height: auto;
+}
+
+@media (max-width: 420px) {
+  .wordmark { width: 160px; }
 }
 
 .mono-label {

@@ -39,7 +39,7 @@ describe("HubSpot form submission", () => {
     expect(payload.fields[3]?.value).toContain("UTM campaign: studio-test");
     expect(payload.context).toEqual({
       pageUri: "https://noelyaxley.com/",
-      pageName: "Noel Yaxley Studio",
+      pageName: "AI Creative by Noel Yaxley — AI automation, websites and software in Sydney.",
     });
     expect(payload).not.toHaveProperty("legalConsentOptions");
     expect(payload).not.toHaveProperty("skipValidation");
@@ -51,7 +51,7 @@ describe("HubSpot form submission", () => {
     expect(payload.fields[2]).toEqual({ name: "lastname", value: "" });
     expect(payload.context).toEqual({
       pageUri: "https://noelyaxley.com/start",
-      pageName: "Start a website or software project | Noel Yaxley",
+      pageName: "Start a website or software project | AI Creative by Noel Yaxley",
     });
   });
 
