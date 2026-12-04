@@ -91,16 +91,20 @@ const KNOWS_ABOUT = [
   "Architecture",
 ];
 
-/** The person behind the brand. `withCredential` only where the credential is stated on the page. */
-export function personNode({ withCredential = false }: { withCredential?: boolean } = {}) {
+/**
+ * The person behind the brand. `withBackground` only where the page states his background (/about).
+ * No registration claim or credential: Noel is not currently on the NSW architects register (decision, 5 Dec 2026).
+ */
+export function personNode({ withBackground = false }: { withBackground?: boolean } = {}) {
   return {
     "@type": "Person",
     "@id": PERSON_ID,
     name: "Noel Yaxley",
     url: absoluteUrl("/about"),
-    description: withCredential
-      ? "Registered architect (NSW) in Sydney who designs and builds websites, business software and AI automation as AI Creative by Noel Yaxley."
+    description: withBackground
+      ? "Architect and client-side project manager in Sydney who designs and builds websites, business software and AI automation as AI Creative by Noel Yaxley."
       : "Designs and builds websites, business software and AI automation in Sydney as AI Creative by Noel Yaxley.",
+    ...(withBackground ? { jobTitle: "Architect and client-side project manager" } : {}),
     worksFor: { "@id": BUSINESS_ID },
     workLocation: {
       "@type": "Place",
@@ -108,19 +112,6 @@ export function personNode({ withCredential = false }: { withCredential?: boolea
       address: SYDNEY_ADDRESS,
     },
     knowsAbout: KNOWS_ABOUT,
-    ...(withCredential
-      ? {
-          hasCredential: {
-            "@type": "EducationalOccupationalCredential",
-            credentialCategory: "Registered architect (NSW)",
-            recognizedBy: {
-              "@type": "Organization",
-              name: "NSW Architects Registration Board",
-              url: "https://www.architects.nsw.gov.au/",
-            },
-          },
-        }
-      : {}),
     sameAs: PERSON_SAME_AS,
   };
 }

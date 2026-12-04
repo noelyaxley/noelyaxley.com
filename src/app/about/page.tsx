@@ -17,15 +17,16 @@ import {
 const path = "/about";
 const title = "About Noel Yaxley | Websites, software and AI in Sydney";
 const description =
-  "Noel Yaxley is a NSW registered architect in Sydney who designs and builds websites, business software and AI automation as AI Creative by Noel Yaxley.";
+  "Noel Yaxley is an architect and client-side project manager in Sydney who designs and builds websites, business software and AI automation as AI Creative.";
 
 export const metadata = pageMetadata({ path, title, description, type: "profile" });
 
 /* Facts below are stated on upscalepm.com.au/about/noel-yaxley, upscale.build/about and the Sydney Build speaker page. */
 const BACKGROUND = [
   {
-    term: "Registration",
-    detail: "Registered architect, NSW.",
+    term: "Architecture",
+    detail:
+      "Architect. Worked in Sydney architecture studios before moving into client-side project management.",
   },
   {
     term: "Qualifications",
@@ -62,7 +63,7 @@ export default function AboutPage() {
             isPartOf: { "@id": `${absoluteUrl("/")}#website` },
             mainEntity: { "@id": PERSON_ID },
           },
-          personNode({ withCredential: true }),
+          personNode({ withBackground: true }),
           businessNode(),
           websiteNode(),
           breadcrumbNode([{ name: "About Noel Yaxley", path }]),
@@ -76,8 +77,8 @@ export default function AboutPage() {
           <>
             <p>
               AI Creative by Noel Yaxley is my practice for business websites, custom software
-              and AI automation. I’m also a registered architect in NSW and run a client-side
-              project management practice, so I’m used to turning a brief into something people
+              and AI automation. I’m also an architect and run a client-side project
+              management practice, so I’m used to turning a brief into something people
               can use, within a budget someone has agreed to.
             </p>
             <p>
