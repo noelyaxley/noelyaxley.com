@@ -75,13 +75,13 @@ export const CASE_STUDIES: CaseStudy[] = [
       title: "Keep the cost position and the record behind it together.",
       paragraphs: [
         "On a development project, design, cost, programme and site activity are handled by different people. When a progress claim or a variation arrives, whoever checks it needs the budget, what has been committed, certified and paid, and the site record that explains the change. When those live in separate spreadsheets and email threads, the check is slow and the history is hard to find later.",
-        "UpScale.Build started inside Noel’s own project management practice. UpScale PM uses it as its working record on its own delivery work, including Stage One of the Granville Diggers Club redevelopment, so the product is shaped by the checks a client-side project manager actually makes.",
+        "Noel’s own project management practice, UpScale PM, uses UpScale.Build as its working record on its own delivery work, including Stage One of the Granville Diggers Club redevelopment.",
       ],
     },
     product: {
       title: "The same project record on the web, iPad and iPhone.",
       intro:
-        "Noel built the web workspace and the native iOS app against the same data, so a figure checked at a desk matches the one opened on site.",
+        "Noel built the web workspace and the native iOS app against the same database, so the office and the site work from the same data.",
       screens: [
         {
           src: "/proof/upscale-web.png",
@@ -124,7 +124,7 @@ export const CASE_STUDIES: CaseStudy[] = [
         { name: "Data and access", detail: "Supabase (Postgres) with row-level security." },
         {
           name: "Feasibility",
-          detail: "The feasibility engine is written in TypeScript and Swift, with a parity test that keeps the two in step.",
+          detail: "The feasibility engine is implemented in both TypeScript and Swift, and a parity test suite checks the two against each other.",
         },
         { name: "Billing", detail: "Stripe subscriptions." },
         { name: "Testing", detail: "Unit tests and Playwright end-to-end tests." },
@@ -204,13 +204,13 @@ export const CASE_STUDIES: CaseStudy[] = [
     stack: {
       title: "What it runs on.",
       intro:
-        "The calendar import and job scheduling are covered by their own automated tests, alongside tests for cleaner acceptance, availability and job conversations.",
+        "Calendar import, job execution, cleaner acceptance, availability and job conversations each have their own automated test suite.",
       items: [
         { name: "Web app", detail: "Next.js, React and TypeScript." },
         { name: "Data and accounts", detail: "Supabase (Postgres) and Supabase Auth." },
         { name: "Calendar sync", detail: "iCal import from Airbnb, Vrbo and Booking.com feeds." },
         { name: "Notifications", detail: "Transactional email for job offers and acceptances." },
-        { name: "Monitoring", detail: "Sentry error monitoring and rate limiting on public endpoints." },
+        { name: "Monitoring", detail: "Sentry error monitoring and request rate limiting." },
       ],
     },
     outcome: {
@@ -235,7 +235,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     eyebrow: "Case study / Custom Shopify storefront / In development",
     h1: "A formula builder inside a Shopify storefront.",
     lead:
-      "AgeLab is a custom supplement formula builder for Australians, built as a Shopify storefront. It is in development: the builder is open to try, nothing is on sale and choices are not saved.",
+      "AgeLab is a custom supplement formula builder for Australians, built as a Shopify storefront. It is in development: the builder is open to try as a preview, nothing is on sale and choices are not saved.",
     siteUrl: "https://agelab.com.au/builder",
     siteLabel: "Try the formula builder",
     facts: [
@@ -290,7 +290,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     outcome: {
       title: "Open to try, closed to orders.",
       paragraphs: [
-        "AgeLab is in development. The builder is open to try at agelab.com.au, ordering is closed, and ingredient, formula, manufacturing and commerce checks are still being completed before anything goes on sale.",
+        "AgeLab is in development. The builder is open to try as a preview at agelab.com.au, ordering is closed, and ingredient, formula, manufacturing and commerce checks are still being completed before anything goes on sale.",
         "If your product needs more than a standard theme, such as a configurator or a builder with rules, the first step is to write those rules down, then design the page that makes them obvious.",
       ],
     },

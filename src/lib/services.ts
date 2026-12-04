@@ -352,7 +352,7 @@ export const INDUSTRY_SERVICES: Service[] = [
     approach: [
       {
         title: "Built on how projects run",
-        body: "I lead UpScale PM, a client-side project management practice, and it runs its own delivery work on UpScale.Build. The software starts from the checks a project manager makes, not from a feature list.",
+        body: "I lead UpScale PM, a client-side project management practice, and it runs its own delivery work on UpScale.Build. I scope from the checks a project manager makes, not from a feature list.",
       },
       {
         title: "AI only where it earns its place",
@@ -360,7 +360,7 @@ export const INDUSTRY_SERVICES: Service[] = [
       },
       {
         title: "A person makes the call",
-        body: "Turnz creates turnover jobs from bookings but never sends a cleaner on its own; a person offers each job. Claims and variations follow the same rule: software prepares, a person approves.",
+        body: "Turnz creates turnover jobs from bookings but does not send a cleaner on its own: its automatic dispatch is paused, so a person offers each job. Anything I build for you follows the same rule: software prepares, a person approves.",
       },
       {
         title: "Running costs shown separately",
@@ -383,7 +383,7 @@ export const INDUSTRY_SERVICES: Service[] = [
       {
         question: "Is this AI, or ordinary software?",
         answer:
-          "Often ordinary software. UpScale.Build and Turnz mostly keep records together and turn one event into the next job. AI helps where someone reads or sorts documents all day, such as claim PDFs or a shared inbox, and a person checks the result.",
+          "Often ordinary software. Most of what UpScale.Build and Turnz do is keep records together and turn one event into the next job. AI helps where someone reads or sorts documents all day, such as claim PDFs or a shared inbox, and a person checks the result.",
       },
       {
         question: "Will this replace our project management software?",
