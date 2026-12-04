@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BRAND_NAME, HOME_TITLE } from "@/lib/site";
+import { BRAND_NAME, HOME_DESCRIPTION, HOME_META_TITLE, SITE_URL } from "@/lib/site";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -17,18 +17,17 @@ const plexMono = localFont({
   display: "swap",
 });
 
-const siteUrl = "https://noelyaxley.com";
+const siteUrl = SITE_URL;
 
-const description =
-  "AI Creative by Noel Yaxley builds websites, business software and AI automation in Sydney. Send a brief to get a written scope and fixed price for your first milestone.";
+const description = HOME_DESCRIPTION;
 
 export const metadata: Metadata = {
-  title: HOME_TITLE,
+  title: HOME_META_TITLE,
   description,
   metadataBase: new URL(siteUrl),
   alternates: { canonical: siteUrl },
   openGraph: {
-    title: HOME_TITLE,
+    title: HOME_META_TITLE,
     description,
     url: siteUrl,
     siteName: BRAND_NAME,
@@ -45,7 +44,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: HOME_TITLE,
+    title: HOME_META_TITLE,
     description,
     images: ["/og-image.png"],
   },
