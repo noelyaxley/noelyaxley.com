@@ -49,6 +49,50 @@ const BACKGROUND = [
   },
 ];
 
+/* Each line matches its case study (`@/lib/case-studies`, /work/surply) or `@/lib/work`. */
+const BUILT = [
+  {
+    name: "UpScale.Build",
+    href: "/work/upscale-build",
+    body: "Project controls software for property developers and client-side project managers, on the web and iOS. Live in early access.",
+  },
+  {
+    name: "Surply",
+    href: "/work/surply",
+    body: "A B2B marketplace for surplus materials, built for Imaginelle.",
+  },
+  {
+    name: "Turnz",
+    href: "/work/turnz",
+    body: "Turns Airbnb, Vrbo and Booking.com calendars into turnover cleaning jobs for Sydney hosts and independent cleaners.",
+  },
+  {
+    name: "AgeLab",
+    href: "/work/agelab",
+    body: "A custom Shopify storefront with a supplement formula builder. In development: nothing is on sale.",
+  },
+];
+
+/* Restates the terms on the homepage and service pages; no new promises. */
+const HOW_I_WORK = [
+  {
+    title: "I design and build",
+    body: "The same person scopes, designs, builds and tests the work, so decisions don’t get lost in handovers.",
+  },
+  {
+    title: "A fixed first milestone",
+    body: "A written scope, exclusions, a fixed price and an acceptance test, agreed before I start.",
+  },
+  {
+    title: "AI only where it helps",
+    body: "Often ordinary software does the job. Where AI is used, we agree what a person checks.",
+  },
+  {
+    title: "You know what you own",
+    body: "The agreement records who owns the domain, source repository, hosting, data and accounts.",
+  },
+];
+
 export default function AboutPage() {
   return (
     <PageFrame>
@@ -121,6 +165,72 @@ export default function AboutPage() {
               <a href="https://upscalepm.com.au/about/noel-yaxley">UpScale PM</a> and on{" "}
               <a href="https://upscale.build/about">UpScale.Build</a>.
             </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="section process-section" aria-labelledby="story-title">
+        <div className="shell page-columns">
+          <div className="section-heading">
+            <p className="mono-label">How I got here</p>
+            <h2 id="story-title">From running projects to building the tools.</h2>
+          </div>
+          <div className="work-practice">
+            <p>
+              Client-side project management runs on records: the budget, what has been committed and
+              certified, the progress claims and variations, the site diary and the decision behind
+              each change. On most projects those records sit in separate spreadsheets and inboxes,
+              and the person checking a claim has to rebuild the picture each time.
+            </p>
+            <p>
+              UpScale.Build puts that perspective into software. My practice, UpScale PM, uses it as
+              its working record on its own delivery work, including Stage One of the Granville
+              Diggers Club redevelopment. UpScale PM also publishes a tracker of 50 NSW club
+              redevelopments, each checked against its sources.
+            </p>
+            <p>
+              I bring the same habit to client work: find the record people need to trust, and the
+              step where it goes missing, then build the simplest thing that fixes that step.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="section shell" aria-labelledby="built-title">
+        <div className="page-columns">
+          <div className="section-heading">
+            <p className="mono-label">What I’ve built</p>
+            <h2 id="built-title">Products in use, and one in development.</h2>
+            <p className="page-columns-intro">
+              Each has a case study covering the problem, what I built and the stack.
+            </p>
+          </div>
+          <ul className="check-list">
+            {BUILT.map((item) => (
+              <li key={item.name}>
+                <h3>
+                  <Link href={item.href}>{item.name}</Link>
+                </h3>
+                <p>{item.body}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="section process-section" aria-labelledby="how-title">
+        <div className="shell">
+          <div className="section-heading">
+            <p className="mono-label">How I work</p>
+            <h2 id="how-title">One person, one written milestone.</h2>
+          </div>
+          <div className="option-grid option-grid--four">
+            {HOW_I_WORK.map((item) => (
+              <article className="option-card" key={item.title}>
+                <h3>{item.title}</h3>
+                <p>{item.body}</p>
+              </article>
+            ))}
           </div>
         </div>
       </section>
