@@ -5,8 +5,9 @@ import { Navigation } from "@/components/navigation";
 import { SmoothAnchors } from "@/components/smooth-anchors";
 import { HeroReel, ProjectStage, StudioPortrait } from "@/components/studio-story-media";
 import { PHONE_DISPLAY, PHONE_HREF, PROJECTS, type Project } from "@/lib/site";
+import { SERVICES } from "@/lib/services";
 
-const PROCESS = [
+export const PROCESS = [
   {
     step: "01",
     title: "Brief",
@@ -206,7 +207,10 @@ export function StudioHome() {
             <StudioPortrait />
             <p className="work-intro">
               Explore work across project reporting, a B2B marketplace, booking
-              coordination and a custom Shopify store.
+              coordination and a custom Shopify store.{" "}
+              <a className="text-link" href="/work">
+                All work and case studies <span aria-hidden="true">→</span>
+              </a>
             </p>
           </div>
 
@@ -230,6 +234,25 @@ export function StudioHome() {
         </section>
 
         <ContactPrompt title="Have something similar in mind?" />
+
+        <section id="services" className="section shell" aria-labelledby="services-title">
+          <div className="section-heading">
+            <p className="mono-label">What I build</p>
+            <h2 id="services-title">Three ways to make one job easier.</h2>
+          </div>
+          <div className="option-grid">
+            {SERVICES.map((service) => (
+              <article className="option-card" key={service.slug}>
+                <p className="option-marker">{service.marker}</p>
+                <h3>{service.cardTitle}</h3>
+                <p>{service.cardBody}</p>
+                <a className="project-link service-card-link" href={`/services/${service.slug}`}>
+                  {service.cardLink} <span aria-hidden="true">→</span>
+                </a>
+              </article>
+            ))}
+          </div>
+        </section>
 
         <section id="process" className="section process-section" aria-labelledby="process-title">
           <div className="shell">

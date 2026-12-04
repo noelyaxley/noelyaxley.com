@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
       destination: "/",
       permanent: true,
     },
-    ...["/", "/start", "/work/:path*"].map((source) => ({
+    ...["/", "/start", "/work/:path*", "/services/:path*", "/about"].map((source) => ({
       source,
       has: [{ type: "host" as const, value: "www\\.noelyaxley\\.com" }],
       destination: `https://noelyaxley.com${source}`,

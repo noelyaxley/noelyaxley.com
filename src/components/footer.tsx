@@ -3,6 +3,7 @@ import {
   CONTACT_EMAIL,
   INSTAGRAM_URL,
   LINKEDIN_URL,
+  PAGE_LINKS,
   PHONE_DISPLAY,
   PHONE_HREF,
 } from "@/lib/site";
@@ -36,6 +37,13 @@ export function Footer() {
           <p>&copy; {new Date().getFullYear()} {BRAND_NAME}</p>
         </div>
       </div>
+      <nav className="shell footer-pages" aria-label="Work, services and about">
+        {PAGE_LINKS.map((link) => (
+          <a key={link.href} href={link.href}>
+            {link.label}
+          </a>
+        ))}
+      </nav>
     </footer>
   );
 }

@@ -1,5 +1,11 @@
 export const BRAND_NAME = "AI Creative by Noel Yaxley";
+export const SITE_URL = "https://noelyaxley.com";
+/** Sent to HubSpot as the homepage form context (`src/lib/leads/hubspot.ts`); kept stable for CRM reporting. */
 export const HOME_TITLE = `${BRAND_NAME} — AI automation, websites and software in Sydney.`;
+/** The homepage `<title>`, kept within 60 characters for search results. */
+export const HOME_META_TITLE = `${BRAND_NAME} | AI Automation & Software Sydney`;
+export const HOME_DESCRIPTION =
+  "Websites, business software and AI automation in Sydney, designed and built by Noel Yaxley. Get a written scope and fixed price for your first milestone.";
 export const START_TITLE = `Start a website or software project | ${BRAND_NAME}`;
 
 export const CONTACT_EMAIL = "noel@noelyaxley.com";
@@ -174,4 +180,17 @@ export const NAVIGATION = [
   { label: "Process", href: "#process" },
   { label: "Ways to work", href: "#ways-to-work" },
   { label: "Questions", href: "#questions" },
+];
+
+/** Crawlable pages linked from the homepage and footer. Service pages are defined in `@/lib/services`. */
+export const SERVICE_LINKS = [
+  { label: "AI workflow automation", href: "/services/ai-workflow-automation-sydney" },
+  { label: "Custom business software", href: "/services/custom-business-software-sydney" },
+  { label: "Websites for service businesses", href: "/services/high-converting-websites-sydney" },
+];
+
+export const PAGE_LINKS = [
+  { label: "Work", href: "/work" },
+  ...SERVICE_LINKS,
+  { label: "About Noel", href: "/about" },
 ];

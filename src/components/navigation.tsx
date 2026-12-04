@@ -1,14 +1,22 @@
 import { NAVIGATION, PHONE_DISPLAY, PHONE_HREF } from "@/lib/site";
 import { Wordmark } from "@/components/wordmark";
 
-export function Navigation() {
+/** Section anchors on the homepage; on other pages they point back to the homepage sections, and Work opens the work hub. */
+function pageHref(href: string) {
+  if (href === "#work") return "/work";
+  return href.startsWith("#") ? `/${href}` : href;
+}
+
+export function Navigation({ onHome = true }: { onHome?: boolean }) {
+  const resolve = (href: string) => (onHome ? href : pageHref(href));
+
   return (
     <header className="site-header">
       <div className="shell nav-shell">
-        <Wordmark href="#top" />
+        <Wordmark href={onHome ? "#top" : "/"} />
         <nav className="primary-nav" aria-label="Main navigation">
           {NAVIGATION.map((item) => (
-            <a key={item.href} href={item.href}>
+            <a key={item.href} href={resolve(item.href)}>
               {item.label}
             </a>
           ))}
@@ -20,7 +28,7 @@ export function Navigation() {
             </svg>
             <span>{PHONE_DISPLAY}</span>
           </a>
-          <a className="button button-small" href="#brief">
+          <a className="button button-small" href={resolve("#brief")}>
             Start a brief
           </a>
         </div>
