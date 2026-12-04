@@ -59,7 +59,7 @@ export const WEBSITE_ID = `${SITE_URL}/#website`;
 
 /**
  * Profiles that resolve and describe this Noel Yaxley (checked 2026-12-04).
- * LinkedIn blocks automated checks; it is kept because the site already links to it.
+ * LinkedIn blocks automated checks; it is kept by Noel's decision (5 Dec 2026), in the www form upscalepm.com.au uses.
  */
 export const PERSON_SAME_AS = [
   LINKEDIN_URL,

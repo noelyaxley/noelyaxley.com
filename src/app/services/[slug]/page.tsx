@@ -5,15 +5,20 @@ import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/json-ld";
 import { PageFrame, PageHero } from "@/components/page-frame";
 import { PROCESS } from "@/components/studio-home";
-import { SERVICES, getService } from "@/lib/services";
+import { ALL_SERVICES, getService } from "@/lib/services";
 import { breadcrumbNode, businessNode, graph, pageMetadata, serviceNode } from "@/lib/seo";
 
 type ServicePageProps = { params: Promise<{ slug: string }> };
 
 export const dynamicParams = false;
 
+/** Lower-cases a name's first word for use mid-sentence, leaving acronyms such as "AI" alone. */
+function inSentence(name: string) {
+  return /^[A-Z]{2}/.test(name) ? name : name.charAt(0).toLowerCase() + name.slice(1);
+}
+
 export function generateStaticParams() {
-  return SERVICES.map((service) => ({ slug: service.slug }));
+  return ALL_SERVICES.map((service) => ({ slug: service.slug }));
 }
 
 export async function generateMetadata({ params }: ServicePageProps): Promise<Metadata> {
@@ -31,7 +36,7 @@ export default async function ServicePage({ params }: ServicePageProps) {
   if (!service) notFound();
 
   const path = `/services/${service.slug}`;
-  const otherServices = SERVICES.filter((item) => item.slug !== service.slug);
+  const otherServices = ALL_SERVICES.filter((item) => item.slug !== service.slug);
 
   return (
     <PageFrame>
@@ -141,8 +146,8 @@ export default async function ServicePage({ params }: ServicePageProps) {
               Also see{" "}
               {otherServices.map((item, index) => (
                 <span key={item.slug}>
-                  {index > 0 ? " and " : null}
-                  <Link href={`/services/${item.slug}`}>{item.name.toLowerCase()}</Link>
+                  {index === 0 ? null : index === otherServices.length - 1 ? " and " : ", "}
+                  <Link href={`/services/${item.slug}`}>{inSentence(item.name)}</Link>
                 </span>
               ))}
               .
