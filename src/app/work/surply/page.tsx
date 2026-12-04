@@ -14,7 +14,7 @@ const title = `Surply case study | ${BRAND_NAME}`;
 export const metadata: Metadata = {
   title,
   description:
-    "How Noel designed and built Surply, a B2B marketplace that helps Australian manufacturers turn excess materials into a documented opportunity for another production team.",
+    "How Noel designed and built Surply, a B2B marketplace where Australian manufacturers list surplus materials with the records a buyer needs to assess them.",
   alternates: { canonical: canonicalUrl },
   openGraph: {
     title,

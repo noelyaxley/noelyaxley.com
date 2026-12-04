@@ -12,7 +12,7 @@ export const CONTACT_EMAIL = "noel@noelyaxley.com";
 export const PHONE_DISPLAY = "02 9090 4480";
 export const PHONE_E164 = "+61290904480";
 export const PHONE_HREF = `tel:${PHONE_E164}`;
-export const LINKEDIN_URL = "https://linkedin.com/in/noelyaxley";
+export const LINKEDIN_URL = "https://www.linkedin.com/in/noelyaxley/";
 export const INSTAGRAM_URL = "https://www.instagram.com/nyaxley";
 
 export type ProjectScreen = {
@@ -59,6 +59,7 @@ export const PROJECTS: Project[] = [
     proof: "Web, iPhone and iPad interfaces shown with fictional project data.",
     url: "https://upscale.build/",
     linkLabel: "Visit UpScale.Build",
+    caseStudyUrl: "/work/upscale-build",
     screens: {
       windowLabel: "Web / project overview",
       web: {
@@ -122,6 +123,7 @@ export const PROJECTS: Project[] = [
     proof: "Public host and cleaner journey.",
     url: "https://www.turnz.com.au/",
     linkLabel: "Visit Turnz",
+    caseStudyUrl: "/work/turnz",
     screens: {
       windowLabel: "turnz.com.au",
       web: {
@@ -142,6 +144,7 @@ export const PROJECTS: Project[] = [
     proof: "In development. The builder is open to try; nothing is on sale and choices are not saved.",
     url: "https://agelab.com.au/builder",
     linkLabel: "Create your own formula",
+    caseStudyUrl: "/work/agelab",
     screens: {
       windowLabel: "agelab.com.au / formula builder",
       web: {
@@ -187,6 +190,10 @@ export const SERVICE_LINKS = [
   { label: "AI workflow automation", href: "/services/ai-workflow-automation-sydney" },
   { label: "Custom business software", href: "/services/custom-business-software-sydney" },
   { label: "Websites for service businesses", href: "/services/high-converting-websites-sydney" },
+  {
+    label: "AI for construction and property",
+    href: "/services/ai-automation-construction-property-sydney",
+  },
 ];
 
 export const PAGE_LINKS = [

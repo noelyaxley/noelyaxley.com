@@ -93,12 +93,12 @@ export const SERVICES: Service[] = [
     related: [
       {
         name: "Turnz",
-        href: "/work#turnz",
+        href: "/work/turnz",
         body: "Hosts connect an iCal feed from Airbnb, Vrbo or Booking.com, and bookings become turnover jobs for a cleaner.",
       },
       {
         name: "UpScale.Build",
-        href: "/work#upscale-build",
+        href: "/work/upscale-build",
         body: "Cost position, claims, variations and site records kept in one place instead of spread across spreadsheets.",
       },
     ],
@@ -179,7 +179,7 @@ export const SERVICES: Service[] = [
     related: [
       {
         name: "UpScale.Build",
-        href: "/work#upscale-build",
+        href: "/work/upscale-build",
         body: "Project controls software for property developers, with web, iPhone and iPad interfaces.",
       },
       {
@@ -189,7 +189,7 @@ export const SERVICES: Service[] = [
       },
       {
         name: "Turnz",
-        href: "/work#turnz",
+        href: "/work/turnz",
         body: "A two-sided host and cleaner platform for short-term rental turnovers in Sydney.",
       },
     ],
@@ -270,7 +270,7 @@ export const SERVICES: Service[] = [
     related: [
       {
         name: "AgeLab",
-        href: "/work#agelab",
+        href: "/work/agelab",
         body: "A custom Shopify storefront with a formula builder. In development: nothing is on sale yet.",
       },
       {
@@ -304,6 +304,109 @@ export const SERVICES: Service[] = [
   },
 ];
 
+/**
+ * Sector pages. Kept out of `SERVICES` so the homepage keeps its three general service cards; they are still built,
+ * listed in the sitemap and linked from the footer, the other service pages and the case studies.
+ * The examples are Noel's own products. Neither is presented as an AI feature: their public sites describe records kept
+ * together and calendars that create jobs, so the copy says where AI would and would not be added.
+ */
+export const INDUSTRY_SERVICES: Service[] = [
+  {
+    slug: "ai-automation-construction-property-sydney",
+    title: "AI automation for construction & property | AI Creative",
+    description:
+      "Software and AI automation for Sydney construction and property teams: claims, variations, site records and bookings, from a client-side project manager.",
+    serviceType: "AI automation for construction and property",
+    name: "AI automation for construction and property",
+    eyebrow: "Service / Construction and property / Sydney",
+    h1: "AI automation for Sydney construction and property teams, from someone who runs projects.",
+    lead:
+      "I lead a client-side project management practice and built UpScale.Build and Turnz, so I know where claims, variations, site records and bookings go missing between spreadsheets and inboxes. I build the software and automation that gives that work one place, with AI only where reading or sorting documents is the slow part, and a person checking what matters.",
+    marker: "Construction and property",
+    cardTitle: "AI automation for construction and property",
+    cardBody:
+      "Claims, variations, site records and bookings given one place, with a person approving what matters.",
+    cardLink: "Construction and property automation",
+    jobsTitle: "Jobs worth automating first on a project.",
+    jobsIntro:
+      "Good candidates repeat on every project, follow a pattern a person can describe and have a clear owner. These are examples of the kind of job I scope, not results from a past client.",
+    jobs: [
+      {
+        title: "Progress claims that arrive as PDFs",
+        body: "Pull the claimed amounts into a record a person checks against the budget and what has been committed, before anything is certified.",
+      },
+      {
+        title: "Variations raised by email",
+        body: "Log each request with its cost and programme effect, send it to the person who approves it, and keep the decision with the record.",
+      },
+      {
+        title: "Site records spread across phones",
+        body: "Bring the day’s labour, delays and photos into one site diary the project team can search later.",
+      },
+      {
+        title: "Bookings that should become jobs",
+        body: "Turn a calendar event, such as a property checkout or an inspection, into a job with an owner, a time window and a checklist.",
+      },
+    ],
+    approachTitle: "How I keep it safe to rely on.",
+    approach: [
+      {
+        title: "Built on how projects run",
+        body: "I lead UpScale PM, a client-side project management practice, and it runs its own delivery work on UpScale.Build. I scope from the checks a project manager makes, not from a feature list.",
+      },
+      {
+        title: "AI only where it earns its place",
+        body: "Both examples on this page are mostly ordinary software: records kept together and calendars that create jobs. AI is added where reading or sorting unstructured documents is the slow part.",
+      },
+      {
+        title: "A person makes the call",
+        body: "Turnz creates turnover jobs from bookings but does not send a cleaner on its own: its automatic dispatch is paused, so a person offers each job. Anything I build for you follows the same rule: software prepares, a person approves.",
+      },
+      {
+        title: "Running costs shown separately",
+        body: "AI provider fees, usage limits and ongoing bills are shown separately from my delivery fee before they are introduced.",
+      },
+    ],
+    related: [
+      {
+        name: "UpScale.Build",
+        href: "/work/upscale-build",
+        body: "Project controls for property developers: budgets, progress claims, variations and site records in one place, on the web and iOS. UpScale PM uses it on its own projects.",
+      },
+      {
+        name: "Turnz",
+        href: "/work/turnz",
+        body: "Airbnb, Vrbo and Booking.com calendars become turnover jobs with a cleaning window, checklist and photo record. A person offers each job.",
+      },
+    ],
+    questions: [
+      {
+        question: "Is this AI, or ordinary software?",
+        answer:
+          "Often ordinary software. Most of what UpScale.Build and Turnz do is keep records together and turn one event into the next job. AI helps where someone reads or sorts documents all day, such as claim PDFs or a shared inbox, and a person checks the result.",
+      },
+      {
+        question: "Will this replace our project management software?",
+        answer:
+          "Not necessarily. If a tool you already pay for does the job, I’ll say so. Often the useful first milestone is a smaller piece that fills the gap between the tools you already use.",
+      },
+      {
+        question: "Do we have to use UpScale.Build?",
+        answer:
+          "No. UpScale.Build is my own product for property developers and client-side project managers. A custom build starts from your workflow, not from it.",
+      },
+      {
+        question: "Can it connect with the tools we already use?",
+        answer:
+          "Often, but it needs to be scoped. We first map the project workflow, then identify the accounting, document, scheduling or other systems that must share information. Access, provider costs and limits are agreed before they are introduced.",
+      },
+    ],
+  },
+];
+
+/** Every service page that is built. `SERVICES` alone drives the homepage cards. */
+export const ALL_SERVICES: Service[] = [...SERVICES, ...INDUSTRY_SERVICES];
+
 export function getService(slug: string) {
-  return SERVICES.find((service) => service.slug === slug);
+  return ALL_SERVICES.find((service) => service.slug === slug);
 }
