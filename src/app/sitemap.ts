@@ -9,6 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/",
     "/work",
     "/work/surply",
+    "/work/idea-to-working-project",
     ...CASE_STUDIES.map((study) => `/work/${study.slug}`),
     ...ALL_SERVICES.map((service) => `/services/${service.slug}`),
     "/about",

@@ -22,7 +22,11 @@ function attributionFromLocation(): Attribution {
   };
 }
 
-export function StartLeadForm() {
+/**
+ * `campaign` stamps utm_campaign when the URL carries none, so enquiries from a
+ * page other than /start stay separable in HubSpot without a new origin.
+ */
+export function StartLeadForm({ campaign }: { campaign?: string } = {}) {
   const formRef = useRef<HTMLFormElement>(null);
   const submissionIdsRef = useRef(new Map<string, string>());
   const hydrated = useHydrated();
@@ -34,7 +38,11 @@ export function StartLeadForm() {
     if (!formRef.current?.reportValidity() || status === "sending") return;
 
     const formData = new FormData(event.currentTarget);
-    const attribution = attributionFromLocation();
+    const fromLocation = attributionFromLocation();
+    const attribution = {
+      ...fromLocation,
+      utmCampaign: fromLocation.utmCampaign ?? campaign,
+    };
     const normalisedPayload = {
       origin: "start" as const,
       name: String(formData.get("name") || "").trim(),

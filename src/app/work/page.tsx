@@ -163,6 +163,11 @@ export default function WorkPage() {
             </li>
           ))}
           <li>
+            <Link className="text-link" href="/work/idea-to-working-project">
+              From an idea to a working project <span aria-hidden="true">→</span>
+            </Link>
+          </li>
+          <li>
             <Link className="text-link" href="/about">
               About Noel <span aria-hidden="true">→</span>
             </Link>
