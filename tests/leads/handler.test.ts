@@ -104,3 +104,75 @@ describe("lead POST handler", () => {
     expect(store).not.toHaveBeenCalled();
   });
 });
+
+describe("lead POST handler after-store hook (lead-magnet capture)", () => {
+  const afterStored = vi.fn();
+  const postWithHook = createLeadPostHandler({ limiter: { consume }, store, scheduleDelivery, afterStored });
+
+  beforeEach(() => {
+    store.mockReset();
+    afterStored.mockReset();
+    consume.mockReset();
+    consume.mockReturnValue({ allowed: true });
+  });
+
+  it("accepts the consent flag, passes it on and never stores it", async () => {
+    store.mockResolvedValue("created");
+    const response = await postWithHook(request({ ...valid, leadMagnet: "system-guide", marketingConsent: true }));
+    expect(response.status).toBe(200);
+    expect(store.mock.calls[0]?.[0]).not.toHaveProperty("marketingConsent");
+    expect(store.mock.calls[0]?.[0]).not.toHaveProperty("leadMagnet");
+    expect(afterStored).toHaveBeenCalledWith({
+      submissionId: valid.submissionId,
+      name: "Noel",
+      email: "hello@example.com",
+      leadMagnet: "system-guide",
+      marketingConsent: true,
+    });
+  });
+
+  it("passes the lead magnet on whatever the UTM campaign says", async () => {
+    store.mockResolvedValue("created");
+    await postWithHook(request({ ...valid, leadMagnet: "system-guide", utmCampaign: "spring-ads" }));
+    expect(afterStored).toHaveBeenCalledWith(expect.objectContaining({ leadMagnet: "system-guide" }));
+    await postWithHook(request({ ...valid, utmCampaign: "system-guide" }));
+    expect(afterStored).toHaveBeenLastCalledWith(expect.objectContaining({ leadMagnet: undefined }));
+  });
+
+  it("rejects an unknown lead magnet", async () => {
+    const response = await postWithHook(request({ ...valid, leadMagnet: "other-guide" }));
+    expect(response.status).toBe(400);
+    expect(store).not.toHaveBeenCalled();
+  });
+
+  it("treats a missing consent flag as not ticked", async () => {
+    store.mockResolvedValue("created");
+    await postWithHook(request(valid));
+    expect(afterStored).toHaveBeenCalledWith(expect.objectContaining({ marketingConsent: false }));
+  });
+
+  it("rejects a consent flag that is not a boolean", async () => {
+    const response = await postWithHook(request({ ...valid, marketingConsent: "on" }));
+    expect(response.status).toBe(400);
+    expect(store).not.toHaveBeenCalled();
+  });
+
+  it("keeps the 200 when the hook throws", async () => {
+    store.mockResolvedValue("created");
+    afterStored.mockImplementation(() => {
+      throw new Error("boom");
+    });
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const response = await postWithHook(request(valid));
+    expect(response.status).toBe(200);
+    expect(error).toHaveBeenCalledWith("Lead follow-up scheduling failed.");
+    error.mockRestore();
+  });
+
+  it("does not run the hook when storage fails or the honeypot is filled", async () => {
+    store.mockRejectedValue(new Error("down"));
+    expect((await postWithHook(request(valid))).status).toBe(503);
+    expect((await postWithHook(request({ ...valid, company: "bot.example" }))).status).toBe(200);
+    expect(afterStored).not.toHaveBeenCalled();
+  });
+});

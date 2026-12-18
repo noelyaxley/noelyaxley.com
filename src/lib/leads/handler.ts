@@ -1,6 +1,7 @@
 import { BoundedRateLimiter, requestFingerprint } from "@/lib/leads/rate-limit";
 import { appendCallbackPreference, leadSubmissionSchema } from "@/lib/leads/schema";
 import { storeLead } from "@/lib/leads/store";
+import type { StoredLeadForSequence } from "@/lib/lead-sequence/system-guide";
 
 const MAX_BODY_BYTES = 12_000;
 
@@ -8,6 +9,8 @@ export type LeadHandlerDependencies = {
   limiter: Pick<BoundedRateLimiter, "consume">;
   store: typeof storeLead;
   scheduleDelivery?: () => void;
+  /** Runs after a successful store; it can never change the response. */
+  afterStored?: (lead: StoredLeadForSequence) => void;
 };
 
 function json(body: object, status: number, headers?: HeadersInit) {
@@ -88,7 +91,6 @@ export function createLeadPostHandler(dependencies: LeadHandlerDependencies) {
     try {
       await dependencies.store(lead);
       dependencies.scheduleDelivery?.();
-      return json({ ok: true }, 200);
     } catch {
       return json(
         {
@@ -99,5 +101,18 @@ export function createLeadPostHandler(dependencies: LeadHandlerDependencies) {
         { "Retry-After": "30" },
       );
     }
+
+    try {
+      dependencies.afterStored?.({
+        submissionId: lead.submissionId,
+        name: lead.name,
+        email: lead.email,
+        leadMagnet: parsed.data.leadMagnet,
+        marketingConsent: parsed.data.marketingConsent === true,
+      });
+    } catch {
+      console.error("Lead follow-up scheduling failed.");
+    }
+    return json({ ok: true }, 200);
   };
 }

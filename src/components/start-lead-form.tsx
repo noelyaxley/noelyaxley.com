@@ -2,6 +2,7 @@
 
 import { FormEvent, useRef, useState } from "react";
 import styles from "@/app/start/start.module.css";
+import { LEAD_CONSENT_LABEL } from "@/lib/lead-sequence/consent-label";
 import { useHydrated } from "@/lib/use-hydrated";
 
 type FormStatus = "idle" | "sending" | "success" | "error";
@@ -22,7 +23,17 @@ function attributionFromLocation(): Attribution {
   };
 }
 
-export function StartLeadForm() {
+/**
+ * `campaign` stamps utm_campaign when the URL carries none, so enquiries from a
+ * page other than /start stay separable in HubSpot without a new origin.
+ * `leadMagnet` marks the enquiry for email 1 and the follow-up sequence, adds the
+ * unticked consent checkbox and the matching privacy note. /start passes neither
+ * and renders as before.
+ */
+export function StartLeadForm({
+  campaign,
+  leadMagnet,
+}: { campaign?: string; leadMagnet?: "system-guide" } = {}) {
   const formRef = useRef<HTMLFormElement>(null);
   const submissionIdsRef = useRef(new Map<string, string>());
   const hydrated = useHydrated();
@@ -34,13 +45,20 @@ export function StartLeadForm() {
     if (!formRef.current?.reportValidity() || status === "sending") return;
 
     const formData = new FormData(event.currentTarget);
-    const attribution = attributionFromLocation();
+    const fromLocation = attributionFromLocation();
+    const attribution = {
+      ...fromLocation,
+      utmCampaign: fromLocation.utmCampaign ?? campaign,
+    };
     const normalisedPayload = {
       origin: "start" as const,
       name: String(formData.get("name") || "").trim(),
       email: String(formData.get("email") || "").trim().toLowerCase(),
       projectNeed: String(formData.get("projectNeed") || "").trim(),
       ...attribution,
+      ...(leadMagnet
+        ? { leadMagnet, marketingConsent: formData.get("marketingConsent") === "on" }
+        : {}),
     };
     const payloadKey = JSON.stringify(normalisedPayload);
     let submissionId = submissionIdsRef.current.get(payloadKey);
@@ -90,7 +108,7 @@ export function StartLeadForm() {
   return (
     <form
       ref={formRef}
-      className={styles.form}
+      className={campaign || leadMagnet ? `${styles.form} ${styles.standaloneForm}` : styles.form}
       method="post"
       action="/api/leads"
       onSubmit={submit}
@@ -147,6 +165,13 @@ export function StartLeadForm() {
         />
       </div>
 
+      {leadMagnet ? (
+        <div className={styles.consent}>
+          <input id="start-marketing-consent" name="marketingConsent" type="checkbox" />
+          <label htmlFor="start-marketing-consent">{LEAD_CONSENT_LABEL}</label>
+        </div>
+      ) : null}
+
       <button
         className={styles.submit}
         type="submit"
@@ -155,13 +180,24 @@ export function StartLeadForm() {
         {status === "sending" ? "Sending..." : "Send project enquiry"}
       </button>
 
-      <p className={styles.privacyNote}>
-        Your details are saved in Noel&apos;s enquiry system and HubSpot CRM so the
-        project can be reviewed and answered. Basic campaign source may be saved to
-        understand which ad led here. This does not subscribe you to marketing.
-        Please do not include passwords, customer records or other sensitive
-        information.
-      </p>
+      {leadMagnet ? (
+        <p className={styles.privacyNote}>
+          Your details are saved in Noel&apos;s enquiry system and HubSpot CRM so the
+          project can be reviewed and answered. Basic campaign source may be saved to
+          understand which ad led here. Noel uses these details to reply to your
+          enquiry. Follow-up emails only go out if you tick the box above, and every
+          one has an unsubscribe link. Please do not include passwords, customer
+          records or other sensitive information.
+        </p>
+      ) : (
+        <p className={styles.privacyNote}>
+          Your details are saved in Noel&apos;s enquiry system and HubSpot CRM so the
+          project can be reviewed and answered. Basic campaign source may be saved to
+          understand which ad led here. This does not subscribe you to marketing.
+          Please do not include passwords, customer records or other sensitive
+          information.
+        </p>
+      )}
       <p
         className={`${styles.formStatus} ${status === "error" ? styles.formError : ""}`}
         role="status"

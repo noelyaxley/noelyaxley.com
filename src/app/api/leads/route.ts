@@ -1,4 +1,5 @@
 import { after } from "next/server";
+import { createSystemGuideCapture } from "@/lib/lead-sequence/system-guide";
 import { drainHubSpotDeliveries } from "@/lib/leads/delivery";
 import { createLeadPostHandler } from "@/lib/leads/handler";
 import { BoundedRateLimiter } from "@/lib/leads/rate-limit";
@@ -8,6 +9,7 @@ import { storeLead } from "@/lib/leads/store";
 export const runtime = "nodejs";
 
 const limiter = new BoundedRateLimiter();
+const captureSystemGuideLead = createSystemGuideCapture();
 
 function scheduleDelivery() {
   after(async () => {
@@ -30,4 +32,6 @@ export const POST = createLeadPostHandler({
   limiter,
   store: storeLead,
   scheduleDelivery,
+  // Email 1 and the HubSpot capture for the system-guide page; best effort, never blocks the enquiry.
+  afterStored: (lead) => after(() => captureSystemGuideLead(lead)),
 });

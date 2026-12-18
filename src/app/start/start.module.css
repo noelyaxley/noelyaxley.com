@@ -159,6 +159,38 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--start-accent) 24%, transparent);
 }
 
+/*
+ * The form outside /start (lead-magnet pages) has no .page wrapper, so it sets
+ * the light /start palette itself. The site outside /start is light only.
+ */
+.standaloneForm {
+  --start-bg: #f2f4f7;
+  --start-surface: #fbfcfd;
+  --start-ink: #111820;
+  --start-muted: #4d5965;
+  --start-rule: #c7ced6;
+  --start-accent: #1f4bd8;
+  --start-accent-hover: #173ba8;
+  --start-on-accent: #f9fbff;
+  color: var(--start-ink);
+}
+
+.consent {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-items: start;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.consent input {
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--start-accent);
+}
+
 .honeypot {
   position: absolute;
   width: 1px;
