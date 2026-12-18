@@ -159,6 +159,22 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--start-accent) 24%, transparent);
 }
 
+.consent {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-items: start;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.consent input {
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--start-accent);
+}
+
 .honeypot {
   position: absolute;
   width: 1px;

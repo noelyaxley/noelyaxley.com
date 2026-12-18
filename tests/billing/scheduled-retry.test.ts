@@ -132,7 +132,8 @@ describe("scheduled billing route", () => {
   });
 
   it("configures the supported production GET schedules every ten minutes", () => {
-    expect(vercelConfig.crons).toEqual([
+    // The daily lead-sequence cron is asserted in tests/lead-sequence/cron.test.ts.
+    expect(vercelConfig.crons.filter((cron) => cron.path.startsWith("/api/internal/"))).toEqual([
       {
         path: "/api/internal/billing/process-events",
         schedule: "*/10 * * * *",

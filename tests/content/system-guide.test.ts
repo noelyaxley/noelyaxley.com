@@ -29,8 +29,12 @@ describe("idea-to-working-project lead magnet", () => {
     expect(text).toContain(SYSTEM_GUIDE_URL);
   });
 
-  it("the later emails are copy only, one link each, ending on the day-19 ask", () => {
-    expect(SYSTEM_GUIDE_SEQUENCE_STATUS).toBe("copy-only-not-scheduled");
+  it("the later emails have one link each, use the shared name placeholder and end on the day-19 ask", () => {
+    expect(SYSTEM_GUIDE_SEQUENCE_STATUS).toBe("scheduled-sending-off-by-default");
+    for (const email of SYSTEM_GUIDE_SEQUENCE) {
+      expect(email.body.startsWith("Hi {{firstName}},\n\n"), email.id).toBe(true);
+      expect(email.body.match(/\{\{\w+\}\}/g), email.id).toEqual(["{{firstName}}"]);
+    }
     expect(SYSTEM_GUIDE_SEQUENCE.map((email) => email.dayOffset)).toEqual([3, 7, 12, 19]);
     for (const email of SYSTEM_GUIDE_SEQUENCE) {
       expect(email.subject.length).toBeGreaterThan(0);

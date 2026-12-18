@@ -114,6 +114,8 @@ export const leadSubmissionSchema = z
     utmSource: optionalAttribution,
     utmMedium: optionalAttribution,
     utmCampaign: optionalAttribution,
+    /** The lead-magnet consent checkbox. Passed to HubSpot only; never stored in ad_enquiries. */
+    marketingConsent: z.boolean().optional(),
   })
   .superRefine((value, context) => {
     const callbackValues = [value.callbackDate, value.callbackTime, value.callbackPhone];

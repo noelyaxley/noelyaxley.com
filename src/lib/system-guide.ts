@@ -12,6 +12,7 @@
  * No number appears that is not already published. No image is used: the
  * Turnz and AgeLab proof screenshots are flagged stale (lead-magnet brief).
  */
+import type { SequenceEmail } from "@/lib/lead-sequence/lead-sequence";
 
 export const SYSTEM_GUIDE_PATH = "/work/idea-to-working-project";
 export const SYSTEM_GUIDE_URL = `https://noelyaxley.com${SYSTEM_GUIDE_PATH}`;
@@ -79,10 +80,13 @@ function safeInlineText(value: string) {
     .trim();
 }
 
+/** Subject of email 1; the page title, so it adds no new copy. */
+export const SYSTEM_GUIDE_EMAIL_SUBJECT = "From an idea to a working project";
+
 /**
  * Email 1: the three-minute path, in plain text (the site's existing receipt
- * format). Built and tested here; NOT queued. Turning it on needs the
- * `ad_enquiries_origin_check` decision in the sequence notes below.
+ * format). Sent once through Resend straight after an enquiry from this page
+ * is stored (`src/lib/lead-sequence/system-guide.ts`), ticked box or not.
  */
 export function buildSystemGuideEmailText(input: { name: string }) {
   const name = safeInlineText(input.name) || "there";
@@ -112,19 +116,14 @@ export function buildSystemGuideEmailText(input: { name: string }) {
   ].join("\n");
 }
 
-export type SequenceEmail = {
-  id: string;
-  dayOffset: number;
-  subject: string;
-  /** Plain text. `{{name}}` is the enquirer's first name. */
-  body: string;
-  link: string;
-};
+export type { SequenceEmail };
 
 /**
- * Emails 2 to 5. COPY ONLY: nothing in this repository schedules or sends
- * them. Each uses one further published project and one implementation
- * decision. Day 19 asks the reader to send their problem.
+ * Emails 2 to 5. Sent by the daily cron at `/api/cron/lead-sequence` only to
+ * contacts who ticked the consent box, and only once
+ * `LEAD_SEQUENCE_SENDING_ENABLED` is "true" (off by default). Each uses one
+ * further published project and one implementation decision. Day 19 asks the
+ * reader to send their problem. `{{firstName}}` is filled at send time.
  */
 export const SYSTEM_GUIDE_SEQUENCE: SequenceEmail[] = [
   {
@@ -132,7 +131,7 @@ export const SYSTEM_GUIDE_SEQUENCE: SequenceEmail[] = [
     dayOffset: 3,
     subject: "One database for the office and the site",
     link: "https://noelyaxley.com/work/upscale-build",
-    body: `Hi {{name}},
+    body: `Hi {{firstName}},
 
 UpScale.Build is project controls software for property developers and client-side project managers. The problem it answers: design, cost, programme and site activity kept in separate files and inboxes, so checking a claim or a variation is slow and the history is hard to find later.
 
@@ -147,7 +146,7 @@ The case study: https://noelyaxley.com/work/upscale-build`,
     dayOffset: 7,
     subject: "A builder that states its own limits",
     link: "https://noelyaxley.com/work/agelab",
-    body: `Hi {{name}},
+    body: `Hi {{firstName}},
 
 AgeLab is a custom supplement formula builder inside a Shopify storefront. It is in development, and nothing is on sale.
 
@@ -164,7 +163,7 @@ The case study: https://noelyaxley.com/work/agelab`,
     dayOffset: 12,
     subject: "Put the record before the enquiry",
     link: "https://noelyaxley.com/work/surply",
-    body: `Hi {{name}},
+    body: `Hi {{firstName}},
 
 Surply is a marketplace for surplus materials, designed and built for Imaginelle.
 
@@ -181,7 +180,7 @@ The case study: https://noelyaxley.com/work/surply`,
     dayOffset: 19,
     subject: "Send the problem you want to test",
     link: `${SYSTEM_GUIDE_URL}#brief`,
-    body: `Hi {{name}},
+    body: `Hi {{firstName}},
 
 The fee is for the system on the page: intake, build loop and review, already set up and applied to your problem. Fixed price, written scope, 50% to start and 50% on acceptance.
 
@@ -191,4 +190,4 @@ Send the problem: ${SYSTEM_GUIDE_URL}#brief`,
   },
 ];
 
-export const SYSTEM_GUIDE_SEQUENCE_STATUS = "copy-only-not-scheduled" as const;
+export const SYSTEM_GUIDE_SEQUENCE_STATUS = "scheduled-sending-off-by-default" as const;

@@ -2,6 +2,7 @@
 
 import { FormEvent, useRef, useState } from "react";
 import styles from "@/app/start/start.module.css";
+import { LEAD_CONSENT_LABEL } from "@/lib/lead-sequence/consent-label";
 import { useHydrated } from "@/lib/use-hydrated";
 
 type FormStatus = "idle" | "sending" | "success" | "error";
@@ -24,7 +25,9 @@ function attributionFromLocation(): Attribution {
 
 /**
  * `campaign` stamps utm_campaign when the URL carries none, so enquiries from a
- * page other than /start stay separable in HubSpot without a new origin.
+ * page other than /start stay separable in HubSpot without a new origin. It also
+ * adds the unticked follow-up consent checkbox; /start passes no campaign and
+ * renders without it.
  */
 export function StartLeadForm({ campaign }: { campaign?: string } = {}) {
   const formRef = useRef<HTMLFormElement>(null);
@@ -49,6 +52,7 @@ export function StartLeadForm({ campaign }: { campaign?: string } = {}) {
       email: String(formData.get("email") || "").trim().toLowerCase(),
       projectNeed: String(formData.get("projectNeed") || "").trim(),
       ...attribution,
+      ...(campaign ? { marketingConsent: formData.get("marketingConsent") === "on" } : {}),
     };
     const payloadKey = JSON.stringify(normalisedPayload);
     let submissionId = submissionIdsRef.current.get(payloadKey);
@@ -154,6 +158,13 @@ export function StartLeadForm({ campaign }: { campaign?: string } = {}) {
           maxLength={200}
         />
       </div>
+
+      {campaign ? (
+        <div className={styles.consent}>
+          <input id="start-marketing-consent" name="marketingConsent" type="checkbox" />
+          <label htmlFor="start-marketing-consent">{LEAD_CONSENT_LABEL}</label>
+        </div>
+      ) : null}
 
       <button
         className={styles.submit}
