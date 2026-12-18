@@ -118,16 +118,31 @@ describe("lead POST handler after-store hook (lead-magnet capture)", () => {
 
   it("accepts the consent flag, passes it on and never stores it", async () => {
     store.mockResolvedValue("created");
-    const response = await postWithHook(request({ ...valid, utmCampaign: "system-guide", marketingConsent: true }));
+    const response = await postWithHook(request({ ...valid, leadMagnet: "system-guide", marketingConsent: true }));
     expect(response.status).toBe(200);
     expect(store.mock.calls[0]?.[0]).not.toHaveProperty("marketingConsent");
+    expect(store.mock.calls[0]?.[0]).not.toHaveProperty("leadMagnet");
     expect(afterStored).toHaveBeenCalledWith({
       submissionId: valid.submissionId,
       name: "Noel",
       email: "hello@example.com",
-      utmCampaign: "system-guide",
+      leadMagnet: "system-guide",
       marketingConsent: true,
     });
+  });
+
+  it("passes the lead magnet on whatever the UTM campaign says", async () => {
+    store.mockResolvedValue("created");
+    await postWithHook(request({ ...valid, leadMagnet: "system-guide", utmCampaign: "spring-ads" }));
+    expect(afterStored).toHaveBeenCalledWith(expect.objectContaining({ leadMagnet: "system-guide" }));
+    await postWithHook(request({ ...valid, utmCampaign: "system-guide" }));
+    expect(afterStored).toHaveBeenLastCalledWith(expect.objectContaining({ leadMagnet: undefined }));
+  });
+
+  it("rejects an unknown lead magnet", async () => {
+    const response = await postWithHook(request({ ...valid, leadMagnet: "other-guide" }));
+    expect(response.status).toBe(400);
+    expect(store).not.toHaveBeenCalled();
   });
 
   it("treats a missing consent flag as not ticked", async () => {

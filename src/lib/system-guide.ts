@@ -18,6 +18,8 @@ export const SYSTEM_GUIDE_PATH = "/work/idea-to-working-project";
 export const SYSTEM_GUIDE_URL = `https://noelyaxley.com${SYSTEM_GUIDE_PATH}`;
 /** utm_campaign stamped on enquiries from this page, so they are separable in HubSpot. */
 export const SYSTEM_GUIDE_CAMPAIGN = "system-guide";
+/** Sent with enquiries from this page; triggers email 1 and the follow-up capture whatever the UTM values are. */
+export const SYSTEM_GUIDE_LEAD_MAGNET = "system-guide" as const;
 
 export const SYSTEM_GUIDE_STEPS = [
   {

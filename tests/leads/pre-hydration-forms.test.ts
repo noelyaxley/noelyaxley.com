@@ -21,13 +21,25 @@ describe("pre-hydration enquiry forms", () => {
     );
   });
 
-  it("shows no consent checkbox on /start", () => {
-    expect(renderToStaticMarkup(createElement(StartLeadForm))).not.toContain('type="checkbox"');
+  it("keeps /start without a consent checkbox and with its original privacy note", () => {
+    const markup = renderToStaticMarkup(createElement(StartLeadForm));
+    expect(markup).not.toContain('type="checkbox"');
+    expect(markup).toContain("This does not subscribe you to marketing.");
+    expect(markup).not.toContain("Follow-up emails only go out");
   });
 
-  it("adds an unticked consent checkbox with the stored wording on a campaign page", () => {
+  it("a campaign alone adds no checkbox", () => {
     const CampaignForm: (props: { campaign: string }) => ReturnType<typeof StartLeadForm> = StartLeadForm;
-    const markup = renderToStaticMarkup(createElement(CampaignForm, { campaign: "system-guide" }));
+    expect(renderToStaticMarkup(createElement(CampaignForm, { campaign: "system-guide" }))).not.toContain('type="checkbox"');
+  });
+
+  it("adds an unticked consent checkbox and the follow-up note on a lead-magnet form", () => {
+    const LeadMagnetForm: (props: { campaign: string; leadMagnet: "system-guide" }) => ReturnType<typeof StartLeadForm> = StartLeadForm;
+    const markup = renderToStaticMarkup(createElement(LeadMagnetForm, { campaign: "system-guide", leadMagnet: "system-guide" }));
+    expect(markup).not.toContain("This does not subscribe you to marketing.");
+    expect(markup).toContain(
+      "Noel uses these details to reply to your enquiry. Follow-up emails only go out if you tick the box above, and every one has an unsubscribe link.",
+    );
     expectSafeColdForm(markup, "Send project enquiry");
     expect(markup).toMatch(/<input id="start-marketing-consent" type="checkbox" name="marketingConsent"\/>/);
     expect(markup).not.toMatch(/checked/);

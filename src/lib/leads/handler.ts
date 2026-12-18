@@ -107,7 +107,7 @@ export function createLeadPostHandler(dependencies: LeadHandlerDependencies) {
         submissionId: lead.submissionId,
         name: lead.name,
         email: lead.email,
-        utmCampaign: lead.utmCampaign,
+        leadMagnet: parsed.data.leadMagnet,
         marketingConsent: parsed.data.marketingConsent === true,
       });
     } catch {

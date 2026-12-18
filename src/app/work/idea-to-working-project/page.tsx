@@ -7,6 +7,7 @@ import { absoluteUrl, breadcrumbNode, businessNode, graph, pageMetadata, PERSON_
 import {
   SYSTEM_GUIDE_CAMPAIGN,
   SYSTEM_GUIDE_FEE,
+  SYSTEM_GUIDE_LEAD_MAGNET,
   SYSTEM_GUIDE_NEXT_STEP,
   SYSTEM_GUIDE_PATH,
   SYSTEM_GUIDE_STEPS,
@@ -110,7 +111,7 @@ export default function IdeaToWorkingProjectPage() {
           <h2 id="brief-title">Send the problem you want to test.</h2>
           <p>{SYSTEM_GUIDE_NEXT_STEP}</p>
         </div>
-        <StartLeadForm campaign={SYSTEM_GUIDE_CAMPAIGN} />
+        <StartLeadForm campaign={SYSTEM_GUIDE_CAMPAIGN} leadMagnet={SYSTEM_GUIDE_LEAD_MAGNET} />
       </section>
     </PageFrame>
   );

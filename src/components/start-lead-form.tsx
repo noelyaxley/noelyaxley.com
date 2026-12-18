@@ -25,11 +25,15 @@ function attributionFromLocation(): Attribution {
 
 /**
  * `campaign` stamps utm_campaign when the URL carries none, so enquiries from a
- * page other than /start stay separable in HubSpot without a new origin. It also
- * adds the unticked follow-up consent checkbox; /start passes no campaign and
- * renders without it.
+ * page other than /start stay separable in HubSpot without a new origin.
+ * `leadMagnet` marks the enquiry for email 1 and the follow-up sequence, adds the
+ * unticked consent checkbox and the matching privacy note. /start passes neither
+ * and renders as before.
  */
-export function StartLeadForm({ campaign }: { campaign?: string } = {}) {
+export function StartLeadForm({
+  campaign,
+  leadMagnet,
+}: { campaign?: string; leadMagnet?: "system-guide" } = {}) {
   const formRef = useRef<HTMLFormElement>(null);
   const submissionIdsRef = useRef(new Map<string, string>());
   const hydrated = useHydrated();
@@ -52,7 +56,9 @@ export function StartLeadForm({ campaign }: { campaign?: string } = {}) {
       email: String(formData.get("email") || "").trim().toLowerCase(),
       projectNeed: String(formData.get("projectNeed") || "").trim(),
       ...attribution,
-      ...(campaign ? { marketingConsent: formData.get("marketingConsent") === "on" } : {}),
+      ...(leadMagnet
+        ? { leadMagnet, marketingConsent: formData.get("marketingConsent") === "on" }
+        : {}),
     };
     const payloadKey = JSON.stringify(normalisedPayload);
     let submissionId = submissionIdsRef.current.get(payloadKey);
@@ -102,7 +108,7 @@ export function StartLeadForm({ campaign }: { campaign?: string } = {}) {
   return (
     <form
       ref={formRef}
-      className={styles.form}
+      className={campaign || leadMagnet ? `${styles.form} ${styles.standaloneForm}` : styles.form}
       method="post"
       action="/api/leads"
       onSubmit={submit}
@@ -159,7 +165,7 @@ export function StartLeadForm({ campaign }: { campaign?: string } = {}) {
         />
       </div>
 
-      {campaign ? (
+      {leadMagnet ? (
         <div className={styles.consent}>
           <input id="start-marketing-consent" name="marketingConsent" type="checkbox" />
           <label htmlFor="start-marketing-consent">{LEAD_CONSENT_LABEL}</label>
@@ -174,13 +180,24 @@ export function StartLeadForm({ campaign }: { campaign?: string } = {}) {
         {status === "sending" ? "Sending..." : "Send project enquiry"}
       </button>
 
-      <p className={styles.privacyNote}>
-        Your details are saved in Noel&apos;s enquiry system and HubSpot CRM so the
-        project can be reviewed and answered. Basic campaign source may be saved to
-        understand which ad led here. This does not subscribe you to marketing.
-        Please do not include passwords, customer records or other sensitive
-        information.
-      </p>
+      {leadMagnet ? (
+        <p className={styles.privacyNote}>
+          Your details are saved in Noel&apos;s enquiry system and HubSpot CRM so the
+          project can be reviewed and answered. Basic campaign source may be saved to
+          understand which ad led here. Noel uses these details to reply to your
+          enquiry. Follow-up emails only go out if you tick the box above, and every
+          one has an unsubscribe link. Please do not include passwords, customer
+          records or other sensitive information.
+        </p>
+      ) : (
+        <p className={styles.privacyNote}>
+          Your details are saved in Noel&apos;s enquiry system and HubSpot CRM so the
+          project can be reviewed and answered. Basic campaign source may be saved to
+          understand which ad led here. This does not subscribe you to marketing.
+          Please do not include passwords, customer records or other sensitive
+          information.
+        </p>
+      )}
       <p
         className={`${styles.formStatus} ${status === "error" ? styles.formError : ""}`}
         role="status"

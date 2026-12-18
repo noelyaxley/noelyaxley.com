@@ -10,8 +10,8 @@ import {
 } from "@/lib/leads/receipt";
 import { BRAND_NAME, CONTACT_EMAIL, SITE_URL } from "@/lib/site";
 import {
-  SYSTEM_GUIDE_CAMPAIGN,
   SYSTEM_GUIDE_EMAIL_SUBJECT,
+  SYSTEM_GUIDE_LEAD_MAGNET,
   SYSTEM_GUIDE_PATH,
   SYSTEM_GUIDE_SEQUENCE,
   buildSystemGuideEmailText,
@@ -24,7 +24,7 @@ import {
 export const LEAD_SITE: LeadSite = "noelyaxley";
 export const LEAD_BRAND = BRAND_NAME;
 export const LEAD_SITE_ORIGIN = SITE_URL;
-export const SYSTEM_GUIDE_MAGNET = "system-guide";
+export const SYSTEM_GUIDE_MAGNET = SYSTEM_GUIDE_LEAD_MAGNET;
 /** Footer line in every follow-up email. */
 export const LEAD_CONTACT_LINE = `${BRAND_NAME}, ${CONTACT_EMAIL}`;
 /** Completes "You're receiving this because ..." in the follow-up footer. */
@@ -76,19 +76,20 @@ export type StoredLeadForSequence = {
   submissionId: string;
   name: string;
   email: string;
-  utmCampaign?: string;
+  leadMagnet?: typeof SYSTEM_GUIDE_LEAD_MAGNET;
   marketingConsent: boolean;
 };
 
 /**
- * After an enquiry is stored: for the system-guide page only, send email 1 and
+ * After an enquiry is stored: only when it carries leadMagnet "system-guide"
+ * (whatever its UTM values), send email 1 and
  * record the capture on the HubSpot contact. Both are best effort; this never
  * throws and logs no personal data.
  */
 export function createSystemGuideCapture(dependencies: { env?: Env; fetch?: typeof fetch; log?: Log } = {}) {
   let loggedMissingToken = false;
   return async function captureSystemGuideLead(lead: StoredLeadForSequence) {
-    if (lead.utmCampaign !== SYSTEM_GUIDE_CAMPAIGN) return;
+    if (lead.leadMagnet !== SYSTEM_GUIDE_LEAD_MAGNET) return;
     const env = dependencies.env ?? process.env;
     const fetcher = dependencies.fetch ?? fetch;
     const log = dependencies.log ?? defaultLog;

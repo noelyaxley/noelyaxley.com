@@ -57,7 +57,7 @@ describe("idea-to-working-project lead magnet", () => {
 
   it("captures through the existing enquiry path with a separable campaign", () => {
     expect(readFileSync("src/app/work/idea-to-working-project/page.tsx", "utf8")).toContain(
-      "<StartLeadForm campaign={SYSTEM_GUIDE_CAMPAIGN} />",
+      "<StartLeadForm campaign={SYSTEM_GUIDE_CAMPAIGN} leadMagnet={SYSTEM_GUIDE_LEAD_MAGNET} />",
     );
     const parsed = leadSubmissionSchema.parse({
       submissionId: "8f14e45f-ceea-4c6a-9e0b-2f1c3f1a7a11",

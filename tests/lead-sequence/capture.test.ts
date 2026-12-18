@@ -15,7 +15,7 @@ const LEAD: StoredLeadForSequence = {
   submissionId: "8f14e45f-ceea-4c6a-9e0b-2f1c3f1a7a11",
   name: "Sam Lee",
   email: "sam@example.com",
-  utmCampaign: "system-guide",
+  leadMagnet: "system-guide",
   marketingConsent: false,
 };
 
@@ -109,11 +109,10 @@ describe("system-guide capture after a stored enquiry", () => {
     expect(calls.filter((call) => call.url === "https://api.resend.com/emails")).toHaveLength(1);
   });
 
-  it("does nothing for enquiries from other pages", async () => {
+  it("does nothing for enquiries without the lead-magnet marker", async () => {
     const { fetcher } = fakeFetch();
     const capture = createSystemGuideCapture({ env: ENV, fetch: fetcher, log: () => {} });
-    await capture({ ...LEAD, utmCampaign: undefined, marketingConsent: true });
-    await capture({ ...LEAD, utmCampaign: "spring-ads" });
+    await capture({ ...LEAD, leadMagnet: undefined, marketingConsent: true });
     expect(fetcher).not.toHaveBeenCalled();
   });
 
