@@ -183,7 +183,7 @@ The case study: https://noelyaxley.com/work/surply`,
     link: `${SYSTEM_GUIDE_URL}#brief`,
     body: `Hi {{name}},
 
-Three projects, the same system: intake, build loop, review. The fee is for that system, already set up, applied to your problem. Fixed price, written scope, 50% to start and 50% on acceptance.
+The fee is for the system on the page: intake, build loop and review, already set up and applied to your problem. Fixed price, written scope, 50% to start and 50% on acceptance.
 
 If there is a job in your business that people retype, chase or lose, send it. Name who it helps and what would prove it works. Noel reviews it, asks for missing detail and either proposes a fixed milestone, recommends a smaller existing-tool solution or says it is not a fit.
 

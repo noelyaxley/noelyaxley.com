@@ -47,9 +47,8 @@ export default function IdeaToWorkingProjectPage() {
         title={h1}
         lead={
           <p>
-            Not a prompt list or a tool roundup. This is the path one shipped product took, in order:
-            the business problem, the slice that proves it, what a person still decides, and the
-            system that runs every project.
+            This is the path one shipped product took, in order: the business problem, the slice that
+            proves it, what a person still decides, and the system behind it.
           </p>
         }
       >
