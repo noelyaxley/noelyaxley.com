@@ -8,6 +8,8 @@ export type ServiceRelatedWork = {
   /** Anchor on /work, or a case study path. */
   href: string;
   body: string;
+  /** Replaces the default "Read the case study" link text. */
+  linkLabel?: string;
 };
 
 export type Service = {
@@ -101,6 +103,12 @@ export const SERVICES: Service[] = [
         href: "/work/upscale-build",
         body: "Cost position, claims, variations and site records kept in one place instead of spread across spreadsheets.",
       },
+      {
+        name: "From an idea to a working project",
+        href: "/work/idea-to-working-project",
+        linkLabel: "See how Turnz went from idea to working software",
+        body: "The business problem, the slice that proves it and what a person still decides.",
+      },
     ],
     questions: [
       {
@@ -191,6 +199,12 @@ export const SERVICES: Service[] = [
         name: "Turnz",
         href: "/work/turnz",
         body: "A two-sided host and cleaner platform for short-term rental turnovers in Sydney.",
+      },
+      {
+        name: "From an idea to a working project",
+        href: "/work/idea-to-working-project",
+        linkLabel: "See how Turnz went from idea to working software",
+        body: "The business problem, the slice that proves it and the system behind it.",
       },
     ],
     questions: [
