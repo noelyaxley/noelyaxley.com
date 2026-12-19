@@ -1,9 +1,11 @@
 import {
   createHubSpotLeadClient,
+  createNewsletterClient,
+  type HubSpotLeadClient,
   unsubscribeProperties,
   verifyUnsubscribeToken,
 } from "@/lib/lead-sequence/lead-sequence";
-import { LEAD_BRAND, LEAD_SITE, safeErrorCode } from "@/lib/lead-sequence/system-guide";
+import { LEAD_BRAND, LEAD_SITE, newsletterFailure, safeErrorCode } from "@/lib/lead-sequence/system-guide";
 import { CONTACT_EMAIL } from "@/lib/site";
 
 type Env = Record<string, string | undefined>;
@@ -74,11 +76,33 @@ export async function handleUnsubscribePost(request: Request, dependencies: Depe
     );
   const token = env.HUBSPOT_ACCESS_TOKEN?.trim();
   if (!token) return failed();
+  const fetcher = dependencies.fetch ?? fetch;
+  const hubspot = createHubSpotLeadClient(token, fetcher);
   try {
-    await createHubSpotLeadClient(token, dependencies.fetch ?? fetch).update(link.contactId, unsubscribeProperties(LEAD_SITE));
+    await hubspot.update(link.contactId, unsubscribeProperties(LEAD_SITE));
   } catch (error) {
     console.error(JSON.stringify({ scope: "lead-sequence", site: LEAD_SITE, event: "unsubscribe-failed", error: safeErrorCode(error) }));
     return failed();
   }
-  return page(200, "You're unsubscribed", `<p>You won't get any more follow-up emails from ${escapeHtml(LEAD_BRAND)}.</p>`);
+  await unsubscribeFromNewsletter(hubspot, link.contactId, env, fetcher);
+  return page(
+    200,
+    "You're unsubscribed",
+    `<p>You're unsubscribed from ${escapeHtml(LEAD_BRAND)} follow-up emails and the ${escapeHtml(LEAD_BRAND)} newsletter.</p>`,
+  );
+}
+
+/** Best effort after HubSpot is updated: never throws; logs the outcome, never the address. */
+async function unsubscribeFromNewsletter(hubspot: HubSpotLeadClient, contactId: string, env: Env, fetcher: typeof fetch) {
+  const log = (outcome: string) =>
+    console.log(JSON.stringify({ scope: "lead-sequence", site: LEAD_SITE, event: "newsletter-unsubscribe", outcome }));
+  const newsletter = createNewsletterClient(env, fetcher);
+  if (!newsletter) return log("skipped-not-configured");
+  try {
+    const email = await hubspot.getEmail(contactId);
+    if (!email) return log("skipped-no-email");
+    log(await newsletter.unsubscribe(email));
+  } catch (error) {
+    log(newsletterFailure(error));
+  }
 }

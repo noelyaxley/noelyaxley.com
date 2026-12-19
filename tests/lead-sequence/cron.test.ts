@@ -30,8 +30,8 @@ function row(id: string, email: string, firstname: string) {
       email,
       firstname,
       lm_seq_noelyaxley_step: "0",
-      lm_captured_at: String(NOW.getTime() - 4 * DAY),
-      lm_magnet: "system-guide",
+      lm_noelyaxley_captured_at: String(NOW.getTime() - 4 * DAY),
+      lm_noelyaxley_magnet: "system-guide",
     },
   };
 }

@@ -1,6 +1,9 @@
 import {
   captureProperties,
   createHubSpotLeadClient,
+  createNewsletterClient,
+  shouldSubscribeToNewsletter,
+  type ExistingLeadState,
   type LeadSite,
 } from "@/lib/lead-sequence/lead-sequence";
 import {
@@ -37,8 +40,14 @@ const defaultLog: Log = (entry) => console.log(JSON.stringify({ scope: "lead-seq
 
 /** Keeps provider status codes in logs and drops anything else (a network error can echo a URL with an email in it). */
 export function safeErrorCode(error: unknown) {
-  if (error instanceof Error && /^(HubSpot|Resend) [a-z ]+ \([a-z_0-9]+\)\.$/i.test(error.message)) return error.message;
+  if (error instanceof Error && /^(HubSpot|Resend|beehiiv) [a-z -]+ \([a-z_0-9]+\)\.$/i.test(error.message)) return error.message;
   return "request-error";
+}
+
+/** "failed (<status>)" for a beehiiv error, without anything else from the message. */
+export function newsletterFailure(error: unknown) {
+  const code = safeErrorCode(error);
+  return `failed (${code.match(/\(([a-z_0-9]+)\)\.$/i)?.[1] ?? code})`;
 }
 
 /**
@@ -82,8 +91,9 @@ export type StoredLeadForSequence = {
 
 /**
  * After an enquiry is stored: only when it carries leadMagnet "system-guide"
- * (whatever its UTM values), send email 1 and
- * record the capture on the HubSpot contact. Both are best effort; this never
+ * (whatever its UTM values), send email 1,
+ * record the capture on the HubSpot contact and, when the box was ticked, sign
+ * the person up for the beehiiv newsletter. All best effort; this never
  * throws and logs no personal data.
  */
 export function createSystemGuideCapture(dependencies: { env?: Env; fetch?: typeof fetch; log?: Log } = {}) {
@@ -116,6 +126,29 @@ export function createSystemGuideCapture(dependencies: { env?: Env; fetch?: type
       }
     };
 
+    // Only someone who ticked the box (and has not unsubscribed from this
+    // brand) is signed up. Never throws; logs the outcome, never the address.
+    const signUpForNewsletter = async (existing: ExistingLeadState | null) => {
+      if (!shouldSubscribeToNewsletter({ consent: lead.marketingConsent, existing })) return;
+      const newsletter = createNewsletterClient(env, fetcher);
+      if (!newsletter) {
+        log({ event: "newsletter", outcome: "skipped-not-configured" });
+        return;
+      }
+      try {
+        const outcome = await newsletter.subscribe({
+          email: lead.email,
+          site: LEAD_SITE,
+          magnet: SYSTEM_GUIDE_MAGNET,
+          brand: LEAD_BRAND,
+          referringSite: LEAD_SITE_ORIGIN,
+        });
+        log({ event: "newsletter", outcome });
+      } catch (error) {
+        log({ event: "newsletter", outcome: newsletterFailure(error) });
+      }
+    };
+
     const recordInHubSpot = async () => {
       const token = env.HUBSPOT_ACCESS_TOKEN?.trim();
       if (!token) {
@@ -123,11 +156,16 @@ export function createSystemGuideCapture(dependencies: { env?: Env; fetch?: type
           loggedMissingToken = true;
           log({ event: "capture-skipped", reason: "hubspot-token-not-configured" });
         }
+        // Without HubSpot there is no stored state to check; the ticked box
+        // on this form is the consent.
+        await signUpForNewsletter(null);
         return;
       }
+      let existing: ExistingLeadState | null;
       try {
         const hubspot = createHubSpotLeadClient(token, fetcher);
-        const existing = await hubspot.findByEmail(lead.email, LEAD_SITE);
+        const found = await hubspot.findByEmail(lead.email, LEAD_SITE);
+        existing = found ? { status: found.status, sites: found.sites } : null;
         await hubspot.upsertByEmail(
           lead.email,
           captureProperties({
@@ -140,8 +178,11 @@ export function createSystemGuideCapture(dependencies: { env?: Env; fetch?: type
           }),
         );
       } catch (error) {
+        // The contact's state for this brand is unknown, so no sign-up.
         log({ event: "capture-failed", error: safeErrorCode(error) });
+        return;
       }
+      await signUpForNewsletter(existing);
     };
 
     await Promise.allSettled([sendEmailOne(), recordInHubSpot()]);

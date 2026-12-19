@@ -5,6 +5,9 @@ import {
   CONSENT_VERSION,
   captureProperties,
   createHubSpotLeadClient,
+  createNewsletterClient,
+  mergeLeadSites,
+  shouldSubscribeToNewsletter,
   isAuthorisedCron,
   renderSequenceEmail,
   runLeadSequence,
@@ -28,8 +31,13 @@ const SEQUENCE: SequenceEmail[] = [
 test("capture with consent starts the sequence and records the exact wording", () => {
   const props = captureProperties({ site: "upscalepm", magnet: "director-questions", brand: "UpScale PM", consent: true, sequence: SEQUENCE, now: NOW });
   assert.equal(props.lead_site, "upscalepm");
-  assert.equal(props.lm_marketing_consent, "true");
-  assert.match(props.lm_consent_wording, new RegExp(CONSENT_VERSION));
+  assert.equal(props.lead_sites, "upscalepm");
+  assert.equal(props.lm_upscalepm_magnet, "director-questions");
+  assert.equal(props.lm_upscalepm_captured_at, String(NOW.getTime()));
+  assert.equal(props.lm_upscalepm_consent, "granted");
+  assert.equal(props.lm_upscalepm_consent_at, String(NOW.getTime()));
+  assert.match(props.lm_upscalepm_consent_wording, new RegExp(CONSENT_VERSION));
+  assert.equal(props.hs_legal_basis, "Freely given consent from contact");
   assert.equal(props.lm_seq_upscalepm_status, "active");
   assert.equal(props.lm_seq_upscalepm_step, "0");
   assert.equal(Number(props.lm_seq_upscalepm_next_at), NOW.getTime() + 3 * DAY);
@@ -37,7 +45,8 @@ test("capture with consent starts the sequence and records the exact wording", (
 
 test("capture without consent never starts a sequence or sets consent", () => {
   const props = captureProperties({ site: "upscalepm", magnet: "x", brand: "B", consent: false, sequence: SEQUENCE, now: NOW });
-  assert.equal(props.lm_marketing_consent, undefined);
+  assert.equal(props.lm_upscalepm_consent, undefined);
+  assert.equal(props.hs_legal_basis, undefined);
   assert.equal(props.lm_seq_upscalepm_status, "no_consent");
   assert.equal(props.lm_seq_upscalepm_next_at, undefined);
 });
@@ -45,7 +54,18 @@ test("capture without consent never starts a sequence or sets consent", () => {
 test("an unsubscribed contact is never re-enrolled, even if they tick the box", () => {
   const props = captureProperties({ site: "upscalepm", magnet: "x", brand: "B", consent: true, sequence: SEQUENCE, existing: { status: "unsubscribed" }, now: NOW });
   assert.equal(props.lm_seq_upscalepm_status, undefined);
-  assert.equal(props.lm_marketing_consent, undefined);
+  assert.equal(props.lm_upscalepm_consent, undefined);
+  assert.equal(shouldSubscribeToNewsletter({ consent: true, existing: { status: "unsubscribed" } }), false);
+  assert.equal(shouldSubscribeToNewsletter({ consent: true, existing: { status: "active" } }), true);
+  assert.equal(shouldSubscribeToNewsletter({ consent: false }), false);
+});
+
+test("consent is per brand: a capture on one brand never touches another brand's properties", () => {
+  const props = captureProperties({ site: "morphpm", magnet: "lab-five-checks", brand: "MorphPM", consent: true, sequence: SEQUENCE, existing: { status: null, sites: "upscalepm" }, now: NOW });
+  assert.equal(props.lead_sites, "morphpm;upscalepm");
+  assert.ok(Object.keys(props).every((key) => !key.includes("upscalepm")), "no UpScale PM property is written");
+  assert.equal(mergeLeadSites("morphpm;upscalepm", "morphpm"), "morphpm;upscalepm");
+  assert.equal(mergeLeadSites(null, "surply"), "surply");
 });
 
 test("a later capture without consent does not stop an active sequence", () => {
@@ -61,7 +81,11 @@ test("unsubscribe tokens are site- and contact-bound", () => {
   assert.ok(!verifyUnsubscribeToken("123", "upscalepm", token, "x".repeat(40)));
   assert.throws(() => unsubscribeToken("1", "upscalepm", "short"));
   assert.match(unsubscribeUrl("https://upscalepm.com.au", "123", "upscalepm", SECRET), /^https:\/\/upscalepm\.com\.au\/api\/lead-sequence\/unsubscribe\?c=123&t=/);
-  assert.deepEqual(unsubscribeProperties("upscalepm"), { lm_seq_upscalepm_status: "unsubscribed", lm_marketing_consent: "false" });
+  assert.deepEqual(unsubscribeProperties("upscalepm", NOW), {
+    lm_seq_upscalepm_status: "unsubscribed",
+    lm_upscalepm_consent: "withdrawn",
+    lm_upscalepm_consent_at: String(NOW.getTime()),
+  });
 });
 
 test("rendered email escapes the name, links URLs and carries the unsubscribe footer", () => {
@@ -77,6 +101,7 @@ function fakeHubSpot(due: DueContact[]) {
   const updates: Array<[string, Record<string, string>]> = [];
   const client: HubSpotLeadClient = {
     async findByEmail() { return null; },
+    async getEmail() { return null; },
     async upsertByEmail() { return "1"; },
     async searchDue() { return due; },
     async update(id, props) { updates.push([id, props]); },
@@ -125,11 +150,12 @@ test("HubSpot client searches only active, due contacts for the site", async () 
   let body: Record<string, unknown> = {};
   const client = createHubSpotLeadClient("token", async (_url, init) => {
     body = JSON.parse(String(init?.body));
-    return new Response(JSON.stringify({ results: [{ id: "9", properties: { email: "x@example.com", firstname: "X", lm_seq_morphpm_step: "1", lm_captured_at: "2026-12-10T00:00:00Z" } }] }), { status: 200 });
+    return new Response(JSON.stringify({ results: [{ id: "9", properties: { email: "x@example.com", firstname: "X", lm_seq_morphpm_step: "1", lm_morphpm_captured_at: "2026-12-10T00:00:00Z", lm_morphpm_magnet: "lab-five-checks" } }] }), { status: 200 });
   });
   const due = await client.searchDue("morphpm", NOW, 25);
   assert.equal(due.length, 1);
-  assert.deepEqual({ ...due[0], properties: undefined }, { id: "9", email: "x@example.com", firstName: "X", step: 1, capturedAt: Date.parse("2026-12-10T00:00:00Z"), magnet: null, properties: undefined });
+  assert.deepEqual({ ...due[0], properties: undefined }, { id: "9", email: "x@example.com", firstName: "X", step: 1, capturedAt: Date.parse("2026-12-10T00:00:00Z"), magnet: "lab-five-checks", properties: undefined });
+  assert.ok((body.properties as string[]).includes("lm_morphpm_captured_at"));
   assert.deepEqual((body.filterGroups as Array<{ filters: unknown[] }>)[0].filters, [
     { propertyName: "lm_seq_morphpm_status", operator: "EQ", value: "active" },
     { propertyName: "lm_seq_morphpm_next_at", operator: "LTE", value: String(NOW.getTime()) },
@@ -156,4 +182,55 @@ test("per-contact sequence choice and skip hook", async () => {
   assert.deepEqual(sent, ["1"]);
   assert.equal(result.completed, 2);
   assert.deepEqual(updates.filter(([id]) => id !== "1").map(([, p]) => p), [{ lm_seq_upscale_build_status: "complete" }, { lm_seq_upscale_build_status: "complete" }]);
+});
+
+test("newsletter client is off without beehiiv settings", () => {
+  assert.equal(createNewsletterClient({}), null);
+  assert.equal(createNewsletterClient({ BEEHIIV_API_KEY: "k" }), null);
+  assert.equal(createNewsletterClient({ BEEHIIV_API_KEY: "k", BEEHIIV_PUBLICATION_ID: "not-a-pub" }), null);
+});
+
+test("newsletter sign-up never reactivates, never sends beehiiv's welcome, and tags the brand", async () => {
+  const calls: Array<{ url: string; init?: RequestInit }> = [];
+  const client = createNewsletterClient(
+    { BEEHIIV_API_KEY: "k", BEEHIIV_PUBLICATION_ID: "pub_123", BEEHIIV_NEWSLETTER_LIST_IDS: "nl_a, nl_b" },
+    async (url, init) => {
+      calls.push({ url, init });
+      return new Response(JSON.stringify({ data: { id: "sub_1", status: "validating" } }), { status: 201 });
+    },
+  );
+  assert.ok(client);
+  assert.equal(await client.subscribe({ email: "a@example.com", site: "morphpm", magnet: "lab-five-checks", brand: "MorphPM", referringSite: "https://morphpm.com.au" }), "subscribed");
+  assert.equal(calls[0].url, "https://api.beehiiv.com/v2/publications/pub_123/subscriptions");
+  assert.equal((calls[0].init?.headers as Record<string, string>).authorization, "Bearer k");
+  const body = JSON.parse(String(calls[0].init?.body));
+  assert.equal(body.reactivate_existing, false);
+  assert.equal(body.send_welcome_email, false);
+  assert.equal(body.utm_source, "morphpm");
+  assert.equal(body.utm_campaign, "lab-five-checks");
+  assert.deepEqual(body.custom_fields, [{ name: "brand", value: "MorphPM" }]);
+  assert.deepEqual(body.newsletter_list_ids, ["nl_a", "nl_b"]);
+});
+
+test("newsletter sign-up reports an unsubscribed person as inactive and surfaces failures", async () => {
+  const inactive = createNewsletterClient({ BEEHIIV_API_KEY: "k", BEEHIIV_PUBLICATION_ID: "pub_1" }, async () =>
+    new Response(JSON.stringify({ data: { id: "sub_1", status: "inactive" } }), { status: 200 }));
+  assert.equal(await inactive!.subscribe({ email: "a@example.com", site: "surply", magnet: "m", brand: "Surply" }), "inactive");
+  const failing = createNewsletterClient({ BEEHIIV_API_KEY: "k", BEEHIIV_PUBLICATION_ID: "pub_1" }, async () => new Response("{}", { status: 429 }));
+  await assert.rejects(failing!.subscribe({ email: "a@example.com", site: "surply", magnet: "m", brand: "Surply" }), /beehiiv sign-up failed \(429\)/);
+});
+
+test("newsletter unsubscribe looks the person up by email, then unsubscribes that subscription", async () => {
+  const calls: Array<{ url: string; method?: string; body?: string }> = [];
+  const client = createNewsletterClient({ BEEHIIV_API_KEY: "k", BEEHIIV_PUBLICATION_ID: "pub_1" }, async (url, init) => {
+    calls.push({ url, method: init?.method, body: init?.body ? String(init.body) : undefined });
+    return url.includes("/by_email/")
+      ? new Response(JSON.stringify({ data: { id: "sub_9", status: "active" } }), { status: 200 })
+      : new Response(JSON.stringify({ data: { id: "sub_9", status: "inactive" } }), { status: 200 });
+  });
+  assert.equal(await client!.unsubscribe("a+b@example.com"), "unsubscribed");
+  assert.equal(calls[0].url, "https://api.beehiiv.com/v2/publications/pub_1/subscriptions/by_email/a%2Bb%40example.com");
+  assert.deepEqual([calls[1].method, calls[1].url, calls[1].body], ["PUT", "https://api.beehiiv.com/v2/publications/pub_1/subscriptions/sub_9", JSON.stringify({ unsubscribe: true })]);
+  const missing = createNewsletterClient({ BEEHIIV_API_KEY: "k", BEEHIIV_PUBLICATION_ID: "pub_1" }, async () => new Response("{}", { status: 404 }));
+  assert.equal(await missing!.unsubscribe("x@example.com"), "not_found");
 });
