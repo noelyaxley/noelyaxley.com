@@ -186,7 +186,9 @@ export function StartLeadForm({
           project can be reviewed and answered. Basic campaign source may be saved to
           understand which ad led here. Noel uses these details to reply to your
           enquiry. Follow-up emails only go out if you tick the box above, and every
-          one has an unsubscribe link. Please do not include passwords, customer
+          one has an unsubscribe link. If you tick it, beehiiv, the newsletter
+          service, also receives your email address to send the newsletter. Please
+          do not include passwords, customer
           records or other sensitive information.
         </p>
       ) : (
