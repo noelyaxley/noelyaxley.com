@@ -122,13 +122,13 @@ export default async function ServicePage({ params }: ServicePageProps) {
             <p className="mono-label">Related work</p>
             <h2 id="related-title">Things I’ve built that are close to this.</h2>
           </div>
-          <div className="option-grid">
+          <div className={service.related.length === 4 ? "option-grid option-grid--four" : "option-grid"}>
             {service.related.map((item) => (
               <article className="option-card" key={item.name}>
                 <h3>{item.name}</h3>
                 <p>{item.body}</p>
                 <Link className="project-link service-card-link" href={item.href}>
-                  {item.href.startsWith("/work/") ? "Read the case study" : "See it on the work page"}{" "}
+                  {item.linkLabel ?? (item.href.startsWith("/work/") ? "Read the case study" : "See it on the work page")}{" "}
                   <span aria-hidden="true">→</span>
                 </Link>
               </article>

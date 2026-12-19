@@ -103,6 +103,14 @@ export default function IdeaToWorkingProjectPage() {
         </div>
         <p>{SYSTEM_GUIDE_FEE.body}</p>
         <p>{SYSTEM_GUIDE_FEE.terms}</p>
+        <div className="page-actions">
+          <Link className="text-link" href="/services/custom-business-software-sydney">
+            Custom business software <span aria-hidden="true">→</span>
+          </Link>
+          <Link className="text-link" href="/services/ai-workflow-automation-sydney">
+            AI workflow automation <span aria-hidden="true">→</span>
+          </Link>
+        </div>
       </section>
 
       <section className="section shell" id="brief" aria-labelledby="brief-title">
