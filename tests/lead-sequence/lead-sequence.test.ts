@@ -51,11 +51,15 @@ test("capture without consent never starts a sequence or sets consent", () => {
   assert.equal(props.lm_seq_upscalepm_next_at, undefined);
 });
 
-test("an unsubscribed contact is never re-enrolled, even if they tick the box", () => {
-  const props = captureProperties({ site: "upscalepm", magnet: "x", brand: "B", consent: true, sequence: SEQUENCE, existing: { status: "unsubscribed" }, now: NOW });
-  assert.equal(props.lm_seq_upscalepm_status, undefined);
-  assert.equal(props.lm_upscalepm_consent, undefined);
-  assert.equal(shouldSubscribeToNewsletter({ consent: true, existing: { status: "unsubscribed" } }), false);
+test("a ticked box re-enrols someone who unsubscribed; an unticked one never does", () => {
+  const ticked = captureProperties({ site: "upscalepm", magnet: "x", brand: "B", consent: true, sequence: SEQUENCE, existing: { status: "unsubscribed" }, now: NOW });
+  assert.equal(ticked.lm_seq_upscalepm_status, "active");
+  assert.equal(ticked.lm_seq_upscalepm_step, "0");
+  assert.equal(ticked.lm_upscalepm_consent, "granted");
+  const unticked = captureProperties({ site: "upscalepm", magnet: "x", brand: "B", consent: false, sequence: SEQUENCE, existing: { status: "unsubscribed" }, now: NOW });
+  assert.equal(unticked.lm_seq_upscalepm_status, undefined);
+  assert.equal(unticked.lm_upscalepm_consent, undefined);
+  assert.equal(shouldSubscribeToNewsletter({ consent: true, existing: { status: "unsubscribed" } }), true);
   assert.equal(shouldSubscribeToNewsletter({ consent: true, existing: { status: "active" } }), true);
   assert.equal(shouldSubscribeToNewsletter({ consent: false }), false);
 });
@@ -190,7 +194,7 @@ test("newsletter client is off without beehiiv settings", () => {
   assert.equal(createNewsletterClient({ BEEHIIV_API_KEY: "k", BEEHIIV_PUBLICATION_ID: "not-a-pub" }), null);
 });
 
-test("newsletter sign-up never reactivates, never sends beehiiv's welcome, and tags the brand", async () => {
+test("newsletter sign-up reactivates on a fresh tick, never sends beehiiv's welcome, and tags the brand", async () => {
   const calls: Array<{ url: string; init?: RequestInit }> = [];
   const client = createNewsletterClient(
     { BEEHIIV_API_KEY: "k", BEEHIIV_PUBLICATION_ID: "pub_123", BEEHIIV_NEWSLETTER_LIST_IDS: "nl_a, nl_b" },
@@ -204,7 +208,7 @@ test("newsletter sign-up never reactivates, never sends beehiiv's welcome, and t
   assert.equal(calls[0].url, "https://api.beehiiv.com/v2/publications/pub_123/subscriptions");
   assert.equal((calls[0].init?.headers as Record<string, string>).authorization, "Bearer k");
   const body = JSON.parse(String(calls[0].init?.body));
-  assert.equal(body.reactivate_existing, false);
+  assert.equal(body.reactivate_existing, true);
   assert.equal(body.send_welcome_email, false);
   assert.equal(body.utm_source, "morphpm");
   assert.equal(body.utm_campaign, "lab-five-checks");

@@ -81,8 +81,9 @@ export function mergeLeadSites(stored: string | null | undefined, site: LeadSite
 
 /**
  * HubSpot properties to write when someone requests a lead magnet. Pass the
- * contact's current state for this brand (or null for a new contact) so an
- * unsubscribe is never overwritten.
+ * contact's current state for this brand (or null for a new contact). A ticked
+ * box is fresh consent, so it re-enrols someone who unsubscribed earlier;
+ * without a tick, an unsubscribe is never overwritten.
  */
 export function captureProperties(input: {
   site: LeadSite;
@@ -102,27 +103,30 @@ export function captureProperties(input: {
     [siteProp(input.site, "captured_at")]: String(now.getTime()),
   };
   const unsubscribed = input.existing?.status === "unsubscribed";
-  if (input.consent && !unsubscribed) {
+  if (input.consent) {
     props[siteProp(input.site, "consent")] = "granted";
     props[siteProp(input.site, "consent_at")] = String(now.getTime());
     props[siteProp(input.site, "consent_wording")] = `${consentWording(input.brand)} [${CONSENT_VERSION}]`;
     props.hs_legal_basis = "Freely given consent from contact";
   }
-  if (input.sequence && input.sequence.length > 0 && !unsubscribed) {
+  if (input.sequence && input.sequence.length > 0) {
     if (input.consent) {
       props[seqProp(input.site, "status")] = "active";
       props[seqProp(input.site, "step")] = "0";
       props[seqProp(input.site, "next_at")] = String(now.getTime() + input.sequence[0].dayOffset * DAY);
-    } else if (input.existing?.status !== "active") {
+    } else if (!unsubscribed && input.existing?.status !== "active") {
       props[seqProp(input.site, "status")] = "no_consent";
     }
   }
   return props;
 }
 
-/** True when this capture should add the person to the brand's newsletter. */
+/**
+ * True when this capture should add the person to the brand's newsletter: only
+ * when they ticked the box. A tick after an earlier unsubscribe resubscribes them.
+ */
 export function shouldSubscribeToNewsletter(input: { consent: boolean; existing?: ExistingLeadState | null }): boolean {
-  return input.consent && input.existing?.status !== "unsubscribed";
+  return input.consent;
 }
 
 /* ------------------------------------------------------------------ */
@@ -307,7 +311,10 @@ export function createHubSpotLeadClient(token: string, fetchImpl: FetchLike = fe
 /* ------------------------------------------------------------------ */
 
 export type NewsletterClient = {
-  /** Adds the person to the brand's newsletter. Never reactivates an unsubscribed subscriber. */
+  /**
+   * Adds the person to the brand's newsletter. Only call it when they ticked the
+   * box: that is fresh consent, so someone who unsubscribed earlier is reactivated.
+   */
   subscribe(input: { email: string; site: LeadSite; magnet: string; brand: string; referringSite?: string }): Promise<"subscribed" | "inactive">;
   /** Unsubscribes the person from this publication, if they are on it. */
   unsubscribe(email: string): Promise<"unsubscribed" | "not_found">;
@@ -351,7 +358,7 @@ export function createNewsletterClient(
         method: "POST",
         body: JSON.stringify({
           email,
-          reactivate_existing: false,
+          reactivate_existing: true,
           send_welcome_email: false,
           utm_source: site,
           utm_medium: "lead_magnet",
@@ -362,7 +369,6 @@ export function createNewsletterClient(
         }),
       });
       if (status !== 200 && status !== 201) throw new Error(`beehiiv sign-up failed (${status}).`);
-      // An unsubscribed person stays unsubscribed (reactivate_existing is false).
       return data?.status === "inactive" ? "inactive" : "subscribed";
     },
     async unsubscribe(email) {
