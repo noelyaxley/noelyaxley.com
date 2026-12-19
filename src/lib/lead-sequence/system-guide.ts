@@ -81,6 +81,31 @@ export async function sendLeadEmail(
   }
 }
 
+/**
+ * Lead-magnet properties for a system-guide capture. `existing` is the contact
+ * as read before the save, or "unknown" if it could not be read. A ticked box
+ * is fresh consent, so it is recorded (and the sequence started) even after an
+ * earlier unsubscribe. For an unreadable contact, an unticked capture records
+ * only the capture, so an earlier unsubscribe is never overwritten; lead_sites
+ * is left out either way, because writing it without the stored value would
+ * drop the contact's other brands.
+ */
+export function systemGuideCaptureProperties(
+  consent: boolean,
+  existing: ExistingLeadState | null | "unknown",
+  now?: Date,
+): Record<string, string> {
+  const base = { site: LEAD_SITE, magnet: SYSTEM_GUIDE_MAGNET, brand: LEAD_BRAND, now };
+  if (existing === "unknown") {
+    const captured = consent
+      ? captureProperties({ ...base, consent: true, sequence: SYSTEM_GUIDE_SEQUENCE })
+      : captureProperties({ ...base, consent: false });
+    delete captured.lead_sites;
+    return captured;
+  }
+  return captureProperties({ ...base, consent, sequence: SYSTEM_GUIDE_SEQUENCE, existing });
+}
+
 export type StoredLeadForSequence = {
   submissionId: string;
   name: string;
@@ -126,10 +151,11 @@ export function createSystemGuideCapture(dependencies: { env?: Env; fetch?: type
       }
     };
 
-    // Only someone who ticked the box (and has not unsubscribed from this
-    // brand) is signed up. Never throws; logs the outcome, never the address.
-    const signUpForNewsletter = async (existing: ExistingLeadState | null) => {
-      if (!shouldSubscribeToNewsletter({ consent: lead.marketingConsent, existing })) return;
+    // Only someone who ticked the box is signed up. A ticked box is fresh
+    // consent, so it resubscribes someone who unsubscribed from this brand
+    // earlier. Never throws; logs the outcome, never the address.
+    const signUpForNewsletter = async () => {
+      if (!shouldSubscribeToNewsletter({ consent: lead.marketingConsent })) return;
       const newsletter = createNewsletterClient(env, fetcher);
       if (!newsletter) {
         log({ event: "newsletter", outcome: "skipped-not-configured" });
@@ -158,31 +184,27 @@ export function createSystemGuideCapture(dependencies: { env?: Env; fetch?: type
         }
         // Without HubSpot there is no stored state to check; the ticked box
         // on this form is the consent.
-        await signUpForNewsletter(null);
+        await signUpForNewsletter();
         return;
       }
-      let existing: ExistingLeadState | null;
+      const hubspot = createHubSpotLeadClient(token, fetcher);
+      // "unknown" when the contact could not be read from HubSpot.
+      let existing: ExistingLeadState | null | "unknown";
       try {
-        const hubspot = createHubSpotLeadClient(token, fetcher);
         const found = await hubspot.findByEmail(lead.email, LEAD_SITE);
         existing = found ? { status: found.status, sites: found.sites } : null;
-        await hubspot.upsertByEmail(
-          lead.email,
-          captureProperties({
-            site: LEAD_SITE,
-            magnet: SYSTEM_GUIDE_MAGNET,
-            brand: LEAD_BRAND,
-            consent: lead.marketingConsent,
-            sequence: SYSTEM_GUIDE_SEQUENCE,
-            existing,
-          }),
-        );
       } catch (error) {
-        // The contact's state for this brand is unknown, so no sign-up.
+        log({ event: "capture-read-failed", error: safeErrorCode(error) });
+        existing = "unknown";
+      }
+      try {
+        await hubspot.upsertByEmail(lead.email, systemGuideCaptureProperties(lead.marketingConsent, existing));
+      } catch (error) {
+        // Nothing was saved, so there is no sign-up either.
         log({ event: "capture-failed", error: safeErrorCode(error) });
         return;
       }
-      await signUpForNewsletter(existing);
+      await signUpForNewsletter();
     };
 
     await Promise.allSettled([sendEmailOne(), recordInHubSpot()]);

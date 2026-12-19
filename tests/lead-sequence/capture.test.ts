@@ -31,6 +31,8 @@ function fakeFetch(
     existingSites?: string | null;
     resendStatus?: number;
     hubspotStatus?: number;
+    /** Status for the contact read only (the upsert still succeeds). */
+    readStatus?: number;
     beehiivStatus?: number;
   } = {},
 ) {
@@ -53,6 +55,7 @@ function fakeFetch(
     }
     if (url.startsWith("https://api.hubapi.com/crm/v3/objects/contacts/")) {
       if (options.hubspotStatus && options.hubspotStatus !== 200) return Response.json({}, { status: options.hubspotStatus });
+      if (options.readStatus && options.readStatus !== 200) return Response.json({}, { status: options.readStatus });
       if (options.existingStatus === undefined && options.existingSites === undefined) return Response.json({}, { status: 404 });
       return Response.json({
         id: "101",
@@ -126,14 +129,57 @@ describe("system-guide capture after a stored enquiry", () => {
     for (const v1 of V1_PROPERTIES) expect(props).not.toHaveProperty(v1);
   });
 
-  it("never re-enrols a contact who unsubscribed, even with the box ticked", async () => {
+  it("re-enrols a contact who unsubscribed when they tick the box again", async () => {
     const { fetcher, calls } = fakeFetch({ existingStatus: "unsubscribed" });
+    const before = Date.now();
     await createSystemGuideCapture({ env: ENV, fetch: fetcher, log: () => {} })({ ...LEAD, marketingConsent: true });
     const props = upsertProperties(calls)!;
+    expect(props.lm_noelyaxley_consent).toBe("granted");
+    expect(Number(props.lm_noelyaxley_consent_at)).toBeGreaterThanOrEqual(before);
+    expect(props.lm_noelyaxley_consent_wording).toContain(LEAD_CONSENT_LABEL);
+    expect(props.hs_legal_basis).toBe("Freely given consent from contact");
+    expect(props.lm_seq_noelyaxley_status).toBe("active");
+    expect(props.lm_seq_noelyaxley_step).toBe("0");
+    expect(Number(props.lm_seq_noelyaxley_next_at)).toBeGreaterThanOrEqual(before + 3 * 86_400_000);
+    expect(calls.filter((call) => call.url === "https://api.resend.com/emails")).toHaveLength(1);
+  });
+
+  it("never changes an unsubscribe when the box is left unticked", async () => {
+    const { fetcher, calls } = fakeFetch({ existingStatus: "unsubscribed" });
+    await createSystemGuideCapture({ env: ENV, fetch: fetcher, log: () => {} })(LEAD);
+    const props = upsertProperties(calls)!;
     expect(props).not.toHaveProperty("lm_seq_noelyaxley_status");
+    expect(props).not.toHaveProperty("lm_seq_noelyaxley_step");
+    expect(props).not.toHaveProperty("lm_seq_noelyaxley_next_at");
     expect(props).not.toHaveProperty("lm_noelyaxley_consent");
+    expect(props).not.toHaveProperty("hs_legal_basis");
     // Email 1 is the thing they asked for, so it is still sent.
     expect(calls.filter((call) => call.url === "https://api.resend.com/emails")).toHaveLength(1);
+  });
+
+  it("an unreadable contact who ticks the box gets consent and the sequence, without lead_sites", async () => {
+    const { fetcher, calls } = fakeFetch({ readStatus: 500 });
+    const log = vi.fn();
+    await createSystemGuideCapture({ env: ENV, fetch: fetcher, log })({ ...LEAD, marketingConsent: true });
+    const props = upsertProperties(calls)!;
+    expect(props.lm_noelyaxley_consent).toBe("granted");
+    expect(props.hs_legal_basis).toBe("Freely given consent from contact");
+    expect(props.lm_seq_noelyaxley_status).toBe("active");
+    expect(props.lm_seq_noelyaxley_step).toBe("0");
+    expect(props.lm_noelyaxley_magnet).toBe("system-guide");
+    expect(props).not.toHaveProperty("lead_sites");
+    expect(log).toHaveBeenCalledWith({ event: "capture-read-failed", error: "HubSpot contact read failed (500)." });
+  });
+
+  it("an unreadable contact without a tick gets only the capture", async () => {
+    const { fetcher, calls } = fakeFetch({ readStatus: 500 });
+    await createSystemGuideCapture({ env: ENV, fetch: fetcher, log: () => {} })(LEAD);
+    const props = upsertProperties(calls)!;
+    expect(props).toMatchObject({ email: "sam@example.com", lead_site: "noelyaxley", lm_noelyaxley_magnet: "system-guide" });
+    expect(props).not.toHaveProperty("lead_sites");
+    expect(props).not.toHaveProperty("lm_noelyaxley_consent");
+    expect(props).not.toHaveProperty("hs_legal_basis");
+    expect(Object.keys(props).filter((key) => key.startsWith("lm_seq_"))).toEqual([]);
   });
 
   it("does nothing for enquiries without the lead-magnet marker", async () => {
@@ -162,7 +208,8 @@ describe("system-guide capture after a stored enquiry", () => {
     expect(events).toEqual(
       expect.arrayContaining([
         { event: "email-1-failed", error: "Resend send rejected (permanent_rejection)." },
-        { event: "capture-failed", error: "HubSpot contact read failed (500)." },
+        { event: "capture-read-failed", error: "HubSpot contact read failed (500)." },
+        { event: "capture-failed", error: "HubSpot upsert failed (500)." },
       ]),
     );
     expect(JSON.stringify(events)).not.toMatch(/sam|example\.com|Lee/i);
@@ -199,7 +246,7 @@ describe("system-guide capture after a stored enquiry", () => {
 describe("beehiiv newsletter sign-up after a stored enquiry", () => {
   const beehiivCalls = (calls: Call[]) => calls.filter((call) => call.url.startsWith("https://api.beehiiv.com/"));
 
-  it("ticked box signs the person up once for this brand, without reactivating anyone", async () => {
+  it("ticked box signs the person up once for this brand, reactivating an earlier unsubscribe", async () => {
     const { fetcher, calls } = fakeFetch();
     const log = vi.fn();
     await createSystemGuideCapture({ env: { ...ENV, ...BEEHIIV_ENV }, fetch: fetcher, log })({ ...LEAD, marketingConsent: true });
@@ -209,7 +256,7 @@ describe("beehiiv newsletter sign-up after a stored enquiry", () => {
     expect(signUps[0].headers.authorization).toBe("Bearer bh-key");
     expect(signUps[0].body).toMatchObject({
       email: "sam@example.com",
-      reactivate_existing: false,
+      reactivate_existing: true,
       send_welcome_email: false,
       utm_source: "noelyaxley",
       utm_medium: "lead_magnet",
@@ -231,9 +278,34 @@ describe("beehiiv newsletter sign-up after a stored enquiry", () => {
     expect(log.mock.calls.some(([entry]) => entry.event === "newsletter")).toBe(false);
   });
 
-  it("does not sign up a contact who unsubscribed from this brand, even with the box ticked", async () => {
+  it("resubscribes a contact who unsubscribed from this brand when they tick the box again", async () => {
     const { fetcher, calls } = fakeFetch({ existingStatus: "unsubscribed" });
     await createSystemGuideCapture({ env: { ...ENV, ...BEEHIIV_ENV }, fetch: fetcher, log: () => {} })({ ...LEAD, marketingConsent: true });
+    const signUps = beehiivCalls(calls);
+    expect(signUps).toHaveLength(1);
+    expect(signUps[0].body).toMatchObject({ reactivate_existing: true, send_welcome_email: false });
+  });
+
+  it("never calls beehiiv for a contact who unsubscribed and leaves the box unticked", async () => {
+    const { fetcher, calls } = fakeFetch({ existingStatus: "unsubscribed" });
+    const log = vi.fn();
+    await createSystemGuideCapture({ env: { ...ENV, ...BEEHIIV_ENV }, fetch: fetcher, log })(LEAD);
+    expect(beehiivCalls(calls)).toHaveLength(0);
+    expect(log.mock.calls.some(([entry]) => entry.event === "newsletter")).toBe(false);
+  });
+
+  it("signs up an unreadable contact who ticks the box, after the capture is saved", async () => {
+    const { fetcher, calls } = fakeFetch({ readStatus: 500 });
+    await createSystemGuideCapture({ env: { ...ENV, ...BEEHIIV_ENV }, fetch: fetcher, log: () => {} })({ ...LEAD, marketingConsent: true });
+    const signUps = beehiivCalls(calls);
+    expect(signUps).toHaveLength(1);
+    expect(signUps[0].body).toMatchObject({ reactivate_existing: true, send_welcome_email: false });
+    expect(calls.findIndex((call) => call.url.endsWith("/batch/upsert"))).toBeLessThan(calls.indexOf(signUps[0]));
+  });
+
+  it("never signs up an unreadable contact who leaves the box unticked", async () => {
+    const { fetcher, calls } = fakeFetch({ readStatus: 500 });
+    await createSystemGuideCapture({ env: { ...ENV, ...BEEHIIV_ENV }, fetch: fetcher, log: () => {} })(LEAD);
     expect(beehiivCalls(calls)).toHaveLength(0);
   });
 
@@ -282,7 +354,7 @@ describe("beehiiv newsletter sign-up after a stored enquiry", () => {
     expect(log).toHaveBeenCalledWith({ event: "newsletter", outcome: "subscribed" });
   });
 
-  it("does not sign up when the HubSpot capture fails, because this brand's unsubscribe state is unknown", async () => {
+  it("does not sign up when the HubSpot capture cannot be saved", async () => {
     const { fetcher, calls } = fakeFetch({ hubspotStatus: 500 });
     await createSystemGuideCapture({ env: { ...ENV, ...BEEHIIV_ENV }, fetch: fetcher, log: () => {} })({ ...LEAD, marketingConsent: true });
     expect(beehiivCalls(calls)).toHaveLength(0);
