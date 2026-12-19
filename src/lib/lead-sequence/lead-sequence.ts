@@ -23,14 +23,16 @@
  * Rules this module enforces:
  * - Only a contact who ticked the consent box is put on a sequence or sent to
  *   the newsletter.
- * - A contact who unsubscribed from a brand is never put back on that brand's
- *   sequence by a later capture, and their consent for that brand is not
- *   re-granted. Other brands are untouched.
+ * - A ticked box is fresh consent: a contact who unsubscribed from a brand and
+ *   later ticks the box again is re-enrolled on that brand's sequence and has
+ *   that brand's consent re-granted. A capture without a tick never changes an
+ *   unsubscribe. Other brands are untouched.
  * - The runner sends nothing unless `enabled` is true. Disabled, it only counts
  *   who is due and writes nothing.
  * - At most once: a contact's step is advanced in HubSpot before its email is
  *   sent. A failed or uncertain send is logged and not retried.
- * - beehiiv sign-ups never reactivate someone who unsubscribed there.
+ * - beehiiv sign-ups happen only on a tick, and reactivate someone who had
+ *   unsubscribed there (the tick is their fresh consent).
  */
 import { createHmac, timingSafeEqual } from "node:crypto";
 
