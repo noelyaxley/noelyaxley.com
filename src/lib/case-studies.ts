@@ -224,6 +224,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       { label: "AI automation for construction and property", href: "/services/ai-automation-construction-property-sydney" },
       { label: "AI workflow automation", href: "/services/ai-workflow-automation-sydney" },
       { label: "UpScale.Build case study", href: "/work/upscale-build" },
+      { label: "How Turnz went from an idea to a working project", href: "/work/idea-to-working-project" },
     ],
   },
   {
